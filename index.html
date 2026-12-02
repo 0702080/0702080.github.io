@@ -1095,7 +1095,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v292</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v293</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -3842,9 +3842,10 @@
     kbd.addEventListener('pointerup', kmUp, true);
     kbd.addEventListener('pointercancel', kmUp, true);
 
-    let kbPopAt=null;   // 판을 띄울 수 있는 키를 누른 시각
+    let kbPtrSeenAt=-1e9;   // 자판에서 pointerdown 을 마지막으로 받은 시각(아이폰 touchstart 막기용)
     kbd.addEventListener('pointerdown', e=>{
       e.preventDefault();
+      kbPtrSeenAt=performance.now();
       const at=kbEvtTime(e);   // 손가락이 닿은 시각 — '빠르게 두 번' 판단에 쓴다
       clearTimeout(kbPopTimer); kbPopFired=false; kbPopSetHover(null);
       const b=e.target.closest('button');
@@ -3873,7 +3874,7 @@
          ㄲ 도 판에 함께 둔다 (2026-11-20 사용자 요청). 이름 칸이 아니면 예전처럼 ㄲ */
       const wsur=(!list && b.hasAttribute('data-sur') && kbTarget==='name' && !nI.value) ? b.getAttribute('data-sur').split(',') : null;
       if(wsur){
-        kbPopPtrId=e.pointerId; kbPopDown=b; kbPopAt=at;
+        kbPopPtrId=e.pointerId; kbPopDown=b;
         try{ b.setPointerCapture(e.pointerId); }catch(err){}
         kbPopTimer=setTimeout(()=>{ kbPopFired=true; kbTick(); kbPopShow(b, wsur, lk?[lk]:[]); }, KB_LONG);
         return;
@@ -3894,7 +3895,7 @@
       // 닿는 순간 바로 넣는다
       if(!list || list.length + (sur?sur.length:0) < 2){ kbDirect(b, at); return; }
       kbPopPtrId=e.pointerId;
-      kbPopDown=b; kbPopAt=at;   // 꾹 누르기 전에 떼면 이 키를 넣는다
+      kbPopDown=b;          // 꾹 누르기 전에 떼면 이 키를 넣는다
       // 손가락을 판 위로 끌고 가도 계속 따라오게 붙잡아 둔다
       try{ b.setPointerCapture(e.pointerId); }catch(err){}
       kbPopTimer=setTimeout(()=>{ kbPopFired=true; kbPopShow(b, sur, list); }, KB_LONG);
@@ -3919,7 +3920,10 @@
       kbPopPtrId=null;
       const downB=kbPopDown; kbPopDown=null;
       // 판이 뜨기 전에 뗐다 — 보통으로 누른 것이다. 닿았던 키를 넣는다
-      if(!kbPopFired){ if(downB) kbDirect(downB, kbPopAt); return; }
+      /* 판을 띄울 수 있는 키(이름이 빈 첫 글자 ㄱ·ㅅ·ㅂ·ㅇ 등)는 뗄 때 들어가므로
+         '뗀 시각' 으로 잰다 — 예전처럼 첫 ㅇ 을 뗀 뒤 0.5초 안에 ㅇ 을 또 누르면 ㅎ.
+         (닿은 시각으로 쟀더니 누르고 있던 시간만큼 창이 좁아졌다) */
+      if(!kbPopFired){ if(downB) kbDirect(downB, kbEvtTime(e)); return; }
       // 뗀 자리를 한 번 더 확인한다 — 끌던 도중 pointermove 가 끊겨도
       // 뗀 지점이 글자 위라면 그 글자를 골라준다
       if(!kbPop.hidden) kbPopSetHover(kbPopOptionAt(e.clientX, e.clientY) || kbPopHover);
@@ -3939,6 +3943,19 @@
        갈라졌다 (2026-12-02 제보). mousedown 도 막아 포커스를 지킨다.
        click 은 그대로 온다(아래 click 처리는 그대로). */
     kbd.addEventListener('mousedown', e=>e.preventDefault());
+    /* 아이폰에서만: 자판 위 터치의 기본 동작(두 번 탭·길게 누르기·글자 선택 같은
+       아이폰 자체 몸짓)을 막는다. 아이폰이 빠른 두 번째 탭을 그런 몸짓으로
+       가져가면 그 탭은 pointercancel 로 끝나 버려졌다(ㅅ 두 번이 ㅅ 하나로).
+       pointer 이벤트는 그대로 온다. 안드로이드는 손대지 않는다.
+       pointerdown 이 방금 왔을 때만 막는다 — pointer 이벤트가 없는 옛 아이폰
+       (iOS 12)은 click 으로만 입력되므로 거기선 막으면 안 된다. */
+    const KB_IOS=/iP(hone|od|ad)/.test(navigator.userAgent) ||
+                 (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    if(KB_IOS && window.PointerEvent){
+      kbd.addEventListener('touchstart', e=>{
+        if(e.cancelable && performance.now()-kbPtrSeenAt<300) e.preventDefault();
+      }, {passive:false});
+    }
     kbd.addEventListener('pointercancel', e=>{
       if(kbLongBtn && e.pointerId===kbLongPtr) kbLongEnd();   // 브라우저가 가로챘다 — 넣지 않는다
       clearTimeout(kbPopTimer);
@@ -3993,8 +4010,9 @@
         if(!kbShift && (k==='ㅔ'||k==='ㅐ')){ kbCycStop(); kbQwVowel(k==='ㅔ'?'v8':'v7'); if(kbVCycTimer) kbVCycArm(KB_QUICK); return; }   // '빠르게' 두 번 — 닿은 시각끼리 0.5초 안
         kbVCycStop();
         /* 거듭 누르기 키(ㅅ→ㅈ→ㅊ) — 두벌식C 와 같은 장치(kbCons)를 쓴다.
-           다른 글자를 치면 끝나고, 받침 자리에서도 맞게 바뀌며, 2.5초 안에
-           다시 눌러야 바뀐다(그보다 늦으면 새 글자). ⇧ 가 켜져 있으면 ㅆ. */
+           다른 글자를 치면 끝나고, 받침 자리에서도 맞게 바뀌며, 0.5초 안에
+           (손가락이 닿은 시각끼리) 다시 눌러야 바뀐다(그보다 늦으면 새 글자).
+           ⇧ 가 켜져 있으면 ㅆ. */
         const cyc=b.getAttribute('data-cyc');
         if(cyc && !kbShift){ kbCons(cyc); return; }
         kbJamo((kbShift && sk) ? sk : k);
@@ -4116,7 +4134,9 @@
          다시 열린 거면 예전처럼 새로 시작한다. */
       const still = kbTarget==='name' && !kbd.hidden;
       kbKeepOpen();
-      if(still) kbSync(); else kbResetFrom(nI.value);
+      // 자판이 그대로 떠 있었다 — 다시 그리지 않는다(kbShow 는 ⇧ 와 열린 성씨 판을 닫는다)
+      if(still){ kbSync(); return; }
+      kbResetFrom(nI.value);
       kbShow('name');
     });
     nI.addEventListener('blur', kbHideSoon);
