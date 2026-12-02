@@ -256,6 +256,13 @@
   }
   #mentLine:active{opacity:.6;}
 
+  /* 첫 화면에서 안 쓰는 단추는 숨긴다 (2026-12-02 사용자 요청 — 그림에 X 표시):
+     태블릿·촬영준비 줄, Ulike, HD캠, 멘트 단추, 멘트 한 줄.
+     기능 코드는 그대로 두었다 — 다시 보이게 하려면 이 두 규칙만 지우면 된다.
+     남는 갤러리 타일은 한 칸만 남으니 다른 큰 단추처럼 가로 꽉 차게. */
+  #tvRow, #bUlike, #bHdCam, #bMent, #mentLine{display:none !important;}
+  #quickGrid{grid-template-columns:1fr;}
+
   /* ── 버튼 눌림 효과 ──
      맨 위에서 -webkit-tap-highlight-color 를 껐기 때문에 폰에서 눌러도
      아무 반응이 없었다. 눌린 느낌을 직접 만들어 준다.
@@ -1036,7 +1043,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v286</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v287</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
