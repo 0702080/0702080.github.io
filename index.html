@@ -270,29 +270,30 @@
 
   /* 첫 화면 큰 단추 색 — 채도를 낮춰 빛이 바랜 파스텔톤으로
      (2026-12-02 사용자 요청: "색이 너무 강하다"). 같은 색 계열은 그대로,
-     채도만 절반 가까이 낮추고 조금 밝게. 편집기의 '저장' 등 다른 .go 단추는
+     채도만 낮추고 조금 밝게. 처음엔 절반 가까이 낮췄다가 "너무 빠졌다" 해서
+     원래 색 쪽으로 40% 되돌렸다(v290). 편집기의 '저장' 등 다른 .go 단추는
      그대로 둔다. */
   #bPick{
-    border-color:#c79bb1;
-    background:linear-gradient(180deg,#ecc6d8 0%,#e2b4ca 52%,#e9c1d4 84%,#f5e1eb 100%);
+    border-color:#cb84a7;
+    background:linear-gradient(180deg,#f4b8d5 0%,#e9a6c7 52%,#f2b1d1 84%,#f8dbea 100%);
   }
   #bPick:active, #bPick.pressing{
-    border-color:#a87890;
-    background:linear-gradient(180deg,#deafc5 0%,#d5a2ba 55%,#dcabc2 100%);
+    border-color:#a86a88;
+    background:linear-gradient(180deg,#e6a2c2 0%,#dc94b7 55%,#e49dbf 100%);
     box-shadow:0 1px 3px rgba(74,59,87,.18), inset 0 5px 11px rgba(132,70,100,.24);
   }
   #bResendGallery{
-    border-color:#bba56f;
-    background:linear-gradient(180deg,#e6d6ac 0%,#ddca98 52%,#e3d2a5 84%,#f1e8cf 100%);
+    border-color:#bd9b4b;
+    background:linear-gradient(180deg,#e9cf8f 0%,#e2c170 52%,#e7cb87 84%,#f3e3bd 100%);
   }
   #bShoot{
-    border-color:#86779a;
-    background:linear-gradient(180deg,#ae9fbd 0%,#9d8daf 52%,#ab9cbb 84%,#d4cadd 100%);
+    border-color:#77648c;
+    background:linear-gradient(180deg,#a18bb4 0%,#8f79a3 52%,#a48eb7 84%,#cdbbd9 100%);
     text-shadow:0 1px 2px rgba(0,0,0,.30);
   }
   #bResume{
-    border-color:#78a59c;
-    background:linear-gradient(180deg,#acd8cf 0%,#99cdc3 52%,#a8d6cd 84%,#d5ede8 100%);
+    border-color:#549488;
+    background:linear-gradient(180deg,#8dd6c8 0%,#6dc3b3 52%,#86d2c4 84%,#c3ede4 100%);
   }
 
   /* ── 버튼 눌림 효과 ──
@@ -1075,7 +1076,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v289</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v290</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
