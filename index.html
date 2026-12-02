@@ -507,13 +507,28 @@
   #edComm button small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:1px;}
   #edComm button.two{font-size:11.5px;line-height:1.25;}
   #edComm button.on{
-    background:#6d28d9;border-color:#c4b5fd;
-    box-shadow:0 0 0 2px rgba(167,139,250,.45);
+    background:#8361b9;border-color:#d2cbef;
+    box-shadow:0 0 0 2px rgba(196,181,226,.45);
   }
   #edComm button.on small{opacity:1;}
   #edComm button:active{filter:brightness(1.2);}
   #edActions{display:flex;gap:8px;}
   #edActions>button{padding:15px;border-radius:12px;font-size:16px;width:auto;}
+  /* 다시 찍기·저장 — 첫 화면 단추처럼 채도를 낮춘 색 (2026-12-02 사용자 요청).
+     저장은 첫 화면 '카메라로 찍기' 와 같은 색. */
+  #edAgain{
+    border-color:#34647e;
+    background:linear-gradient(180deg,#82bddb 0%,#5ca8ce 52%,#8ac6dd 84%,#b4d8ea 100%);
+  }
+  #edAgain:active, #edAgain.pressing{
+    border-color:#244d64;
+    background:linear-gradient(180deg,#71b5d4 0%,#579fc7 55%,#7bbcd8 100%);
+  }
+  #edSave{
+    border-color:#77648c;
+    background:linear-gradient(180deg,#a18bb4 0%,#8f79a3 52%,#a48eb7 84%,#cdbbd9 100%);
+    text-shadow:0 1px 2px rgba(0,0,0,.30);
+  }
   /* 판이 옅어졌으므로 이 글자만 그림자로 대비를 확보한다 */
   #edHint{color:#fff;font-size:12.5px;text-align:center;opacity:.95;min-height:16px;
           text-shadow:0 1px 3px rgba(0,0,0,.9);}
@@ -612,8 +627,8 @@
   #kbdQW .qwo8 [data-fn="shift"]{flex:1 1 0;}
   #kbdQW .qwo8 .qwoNext{flex:2 1 0;margin-left:4px;}
   #kbdQW .qwo8 .qwoBack{flex:3 1 0;margin-left:4px;}
-  #kbd #kbdQW .qwoBack{border-color:#7a1f2a;color:#fff;
-    background:linear-gradient(180deg,#ff6b6b 0%,#e02424 52%,#c81e1e 84%,#ef4444 100%);
+  #kbd #kbdQW .qwoBack{border-color:#81313b;color:#fff;
+    background:linear-gradient(180deg,#ee8a8a 0%,#ce4f4f 52%,#c63939 84%,#dd6a6a 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.42),inset 0 -2px 6px rgba(255,255,255,.40),inset 0 2px 3px rgba(0,0,0,.24);}
   /* 길게 눌러 다른 글자로 바뀐 순간 — 키가 밝아지고 글자도 바뀐 걸로 보인다 */
   /* 아주 길게 눌러 끌어 옮기기 (2026-11-20 사용자 요청) */
@@ -622,8 +637,8 @@
   #kbd #kbdQW button.kbLongOn{filter:brightness(1.18);
     box-shadow:0 0 0 2px #fff inset, 0 3px 8px rgba(10,18,30,.5);}
   #kbdQW button[data-fn="shift"].on{
-    border-color:#8a6410;color:#42300a;
-    background:linear-gradient(180deg,#ffe6a8 0%,#efa837 52%,#f6c463 84%,#ffeec2 100%);
+    border-color:#8f6e24;color:#4f3d17;
+    background:linear-gradient(180deg,#f5e4ba 0%,#dcac60 52%,#e6c583 84%,#f8edcf 100%);
     text-shadow:none;
   }
   /* 왼쪽 4칸 자음 · 오른쪽 3칸 모음 = 한 줄 7칸. 7칸 그리드로 깔아 줄마다
@@ -650,8 +665,8 @@
   /* 클래스를 둘 겹쳐 특정도를 올린다 — 이 규칙이 아래쪽 .kbPick(호박색)보다
      앞줄에 있어서, 특정도가 같을 때는 뒤가 이겨 성씨까지 호박색이 됐다. */
   #kbPop .kbPick.kbPickSur{
-    border:1.5px solid #1f5c39;color:#07200f;
-    background:linear-gradient(180deg,#d3f3df 0%,#57b47d 52%,#8ed0a9 84%,#e4f8ec 100%);
+    border:1.5px solid #2f6646;color:#11301b;
+    background:linear-gradient(180deg,#dbf1e3 0%,#72b18c 52%,#a1cdb3 84%,#e9f6ee 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.5),
                inset 0 -2px 6px rgba(255,255,255,.85), inset 0 2px 3px rgba(25,80,50,.22);
   }
@@ -662,15 +677,15 @@
   /* 자판의 어떤 키와도 다른 호박색 — 고르는 판이라는 게 한눈에 보인다
      (자음=푸른색, 모음=상아색, 기능키=보라색과 확실히 구분된다) */
   #kbPop .kbPick{
-    border:1.5px solid #8a5a0e;color:#3a2705;
-    background:linear-gradient(180deg,#ffeab5 0%,#f2b544 52%,#f8d078 84%,#fff4d6 100%);
+    border:1.5px solid #8f6522;color:#483410;
+    background:linear-gradient(180deg,#f7e9c5 0%,#e0b76a 52%,#eacf94 84%,#faf3df 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.5),
                inset 0 -2px 6px rgba(255,255,255,.85), inset 0 2px 3px rgba(140,95,20,.22);
   }
   /* 끌면서 지금 짚고 있는 글자 — 호박색 위에서 잘 보이게 청록 테두리 */
   #kbPop button.hot{
     transform:translateY(-3px);
-    box-shadow:0 0 0 3px #17a08f, 0 7px 16px rgba(0,0,0,.55);
+    box-shadow:0 0 0 3px #2ea394, 0 7px 16px rgba(0,0,0,.55);
   }
   /* 세 줄뿐이라 키를 훨씬 높게 잡을 수 있다 */
   #kbdQC button{
@@ -733,35 +748,35 @@
   #kbdPick button:active{filter:brightness(.92);}
   /* 자음 = 푸른 유리, 모음 = 따뜻한 상아색 유리, 기능키 = 보라 유리 */
   #kbd .kbCons{
-    border:1.5px solid #2c4d68;color:#0e1e2b;
-    background:linear-gradient(180deg,#dcecfa 0%,#7fa8cc 52%,#a4c6e2 84%,#e6f3ff 100%);
+    border:1.5px solid #3c5971;color:#1a2b39;
+    background:linear-gradient(180deg,#e3eef7 0%,#94b0c8 52%,#b4cbde 84%,#ebf4fc 100%);
     box-shadow:0 3px 8px rgba(10,18,30,.5),
                inset 0 -2px 7px rgba(255,255,255,.85), inset 0 2px 4px rgba(20,45,72,.28);
   }
   #kbd .kbVowel{
-    border:1.5px solid #715a2c;color:#2e2410;font-size:27px;
-    background:linear-gradient(180deg,#fbf3dd 0%,#d9b76a 52%,#e9d2a0 84%,#fdf8ea 100%);
+    border:1.5px solid #79653d;color:#3c311c;font-size:27px;
+    background:linear-gradient(180deg,#f8f3e4 0%,#d0b985 52%,#e3d3b2 84%,#fbf8ee 100%);
     box-shadow:0 3px 8px rgba(10,18,30,.5),
                inset 0 -2px 7px rgba(255,255,255,.85), inset 0 2px 4px rgba(95,74,32,.28);
   }
   #kbd .kbFn{
-    border:1.5px solid #493a61;color:#fff;
+    border:1.5px solid #56496b;color:#fff;
     font-size:17px;font-weight:800;letter-spacing:0;
-    background:linear-gradient(180deg,#a698c0 0%,#786697 52%,#9080b0 84%,#c3b6d9 100%);
+    background:linear-gradient(180deg,#b0a7c2 0%,#877a9c 52%,#9d92b2 84%,#cac1d9 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.42),
                inset 0 -2px 6px rgba(255,255,255,.35), inset 0 2px 3px rgba(0,0,0,.24);
     text-shadow:0 1px 2px rgba(0,0,0,.45);
   }
   #kbd .kbNext{
-    border-color:#0f7768;color:#06322c;text-shadow:none;
-    background:linear-gradient(180deg,#9aeadd 0%,#2fbaa8 52%,#66d5c5 84%,#b6f2ea 100%);
+    border-color:#217e71;color:#11413a;text-shadow:none;
+    background:linear-gradient(180deg,#ade3da 0%,#49baab 52%,#82cdc2 84%,#c4ede7 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.42),
                inset 0 -2px 6px rgba(255,255,255,.75), inset 0 2px 3px rgba(10,90,80,.20);
   }
   /* 전체를 지우는 키만 붉은 계열로 — 눌러도 되는 키와 한눈에 구분된다 */
   #kbd .kbClear{
-    border-color:#6d3746;color:#fff;
-    background:linear-gradient(180deg,#d3a3b0 0%,#9c5f70 52%,#b87f8e 84%,#e0b9c3 100%);
+    border-color:#764754;color:#fff;
+    background:linear-gradient(180deg,#d2b2ba 0%,#a07581 52%,#b9929c 84%,#dfc4cb 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.42),
                inset 0 -2px 6px rgba(255,255,255,.40), inset 0 2px 3px rgba(0,0,0,.24);
   }
@@ -781,13 +796,13 @@
     text-shadow:0 1px 1px rgba(255,255,255,.55);
   }
   /* 숫자 — 푸른 유리 (#kbd .kbCons 와 같은 색) */
-  #kbdNum .kbNum{--kA:#dcecfa;--kB:#7fa8cc;--kC:#a4c6e2;--kD:#e6f3ff;--kBd:#2c4d68;--kTx:#0e1e2b;}
+  #kbdNum .kbNum{--kA:#e3eef7;--kB:#94b0c8;--kC:#b4cbde;--kD:#ebf4fc;--kBd:#3c5971;--kTx:#1a2b39;}
   #kbdNum .kbFn{font-size:20px;letter-spacing:0;}
   /* 기능 키 — CLR 도 이전과 같은 보라 유리로. 숫자판에서 붉은 CLR 까지
      따로 두면 세 색이 된다. (#kbd .kbClear 보다 뒤에 있어 이쪽이 이긴다) */
   #kbdNum .kbClear{
-    border-color:#493a61;color:#fff;
-    background:linear-gradient(180deg,#a698c0 0%,#786697 52%,#9080b0 84%,#c3b6d9 100%);
+    border-color:#56496b;color:#fff;
+    background:linear-gradient(180deg,#b0a7c2 0%,#877a9c 52%,#9d92b2 84%,#cac1d9 100%);
     box-shadow:0 3px 7px rgba(10,18,30,.42),
                inset 0 -2px 6px rgba(255,255,255,.35), inset 0 2px 3px rgba(0,0,0,.24);
     text-shadow:0 1px 2px rgba(0,0,0,.45);
@@ -1076,7 +1091,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v290</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v291</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
