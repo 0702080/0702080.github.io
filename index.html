@@ -48,10 +48,10 @@
   html.rot90:not(.tvmode){
     transform:rotate(-90deg);
     transform-origin:left top;
-    width:100vh;height:100vw;
+    width:var(--rotW,100vh);height:var(--rotH,100vw);
     overflow-x:hidden;
     position:absolute;
-    top:100%;left:0;
+    top:var(--rotW,100%);left:0;
   }
   body{
     font-family:'Binggre','Malgun Gothic','맑은 고딕','Noto Sans KR',-apple-system,sans-serif;
@@ -1148,7 +1148,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v295</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v296</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -1483,12 +1483,35 @@
     return /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent);
   }
   const PHONE = isPhoneLike();
+  /* 아이폰(사파리·카톡 등 앱 안 브라우저 모두)은 가로로 들어도 screen.width·height 가
+     세로 값 그대로라, 예전 판단으로는 '늘 세로' 돌리기가 아이폰에서 한 번도 안 켜졌다
+     (가로로 들면 자판이 저장 단추를 덮었다, 2026-12-04). 기기 방향을 먼저 본다 —
+     이것도 키보드에 영향받지 않는다. */
+  const IOS_DEV = /iP(hone|od)/.test(navigator.userAgent);
+  function phoneLandscape(){
+    const so = screen.orientation && screen.orientation.type;
+    if(typeof so==='string' && so) return so.indexOf('landscape')===0;
+    const o = window.orientation;
+    if(typeof o==='number') return Math.abs(o)===90;
+    return (screen.width||0) > (screen.height||0);
+  }
   function updateRotateLock(){
-    const landscape = PHONE && (screen.width||0) > (screen.height||0);
-    document.documentElement.classList.toggle('rot90', landscape);
+    const landscape = PHONE && phoneLandscape();
+    const de=document.documentElement;
+    de.classList.toggle('rot90', landscape);
+    /* 아이폰 사파리는 가로일 때 100vh 가 '주소창이 접힌' 높이라 보이는 화면보다
+       길어서, 돌린 화면의 오른쪽 끝(ㅔ·삭제 줄)이 잘린다. 보이는 크기로 맞춘다.
+       안드로이드는 예전 그대로(100vh/100vw). */
+    if(landscape && IOS_DEV){
+      de.style.setProperty('--rotW', innerHeight+'px');
+      de.style.setProperty('--rotH', innerWidth+'px');
+    }else{
+      de.style.removeProperty('--rotW'); de.style.removeProperty('--rotH');
+    }
   }
   updateRotateLock();
   window.addEventListener('orientationchange', updateRotateLock);
+  window.addEventListener('resize', updateRotateLock);
   if(screen.orientation && screen.orientation.addEventListener){
     screen.orientation.addEventListener('change', updateRotateLock);
   }
@@ -2984,7 +3007,18 @@
        미리보기 중일 때는 뜻이 달라져서, 탭하면 건너뛰지 않고 그냥 입력
        화면으로 돌아간다(✕ 는 그 상태에서 전체 취소 전용이 됐으므로) — 단,
        확대되어 있는 동안은 탭으로 실수로 안 닫히게 막는다. */
-    $('edStage').onclick=()=>{
+    /* 자판이 떠 있을 때 입력판 아래~자판 위 사이 좁은 틈(8~14px)도 사진 배경이다.
+       윗줄 키(ㅂㅅㄷㄱ…)를 조금 위로 빗맞히면 여기 떨어져 편집 화면이 통째로
+       닫히고 사진·이름이 날아갔다(2026-12-04, 사파리 엔진 시험). 그 틈은 무시하고,
+       mousedown 도 막아 이름 칸 포커스(자판)를 지킨다. 입력판 위 배경을 누르면
+       예전처럼 닫힌다. */
+    const edInKbGap=e=>{
+      try{ return !!e && !$('kbd').hidden && e.clientY >= edBottom.getBoundingClientRect().bottom-2; }
+      catch(err){ return false; }
+    };
+    $('edStage').addEventListener('mousedown', e=>{ if(edInKbGap(e)) e.preventDefault(); });
+    $('edStage').onclick=(e)=>{
+      if(edInKbGap(e)) return;
       if(edJustCancelled){ edJustCancelled=false; return; }   // 방금 오른쪽으로 끌어 취소한 뒤 이어지는 탭은 무시
       if(saving) return;   // 저장 처리 중엔 무시
       if(edPreviewOn){
@@ -3354,6 +3388,23 @@
       if(!cyc) return;
       // 같은 키를 이어 눌렀으면(정해진 시간 안에 닿았으면) 그 자리에서 다음 글자로 바꾼다
       if(kbCycKey===keyId && kbCycPos && kbNowAt()<=kbCycUntil){
+        /* 겹받침의 뒤 자음을 바꾸는 중 (2026-12-04): "박"+ㅅ = "밗" 에서 ㅅ 을 곧바로
+           또 누르면 ㅈ 이다. ㄱ+ㅈ 은 겹받침이 안 되므로 ㄱ 만 받침으로 남기고 ㅈ 은
+           다음 글자의 첫소리로 넘긴다 → "박ㅈ" → ㅣ → "박지". 세 번째면 ㅊ.
+           예전엔 이 자리 정보를 버려서 두 번째 ㅅ 이 새 ㅅ 이 됐다("밗시민"). */
+        if(kbCycPos==='jong2'){
+          const sp=JONG_SPLIT[JONG[kbJong]];
+          const nx = CJ_NOWRAP[keyId] ? Math.min(kbCycStep+1, cyc.length-1) : (kbCycStep+1)%cyc.length;
+          const nj=cyc[nx];
+          if(sp && nx!==kbCycStep && CHO.indexOf(nj)>=0){
+            kbCycStep=nx;
+            const comb2=JONG_COMB[sp[0]+nj];
+            if(comb2){ kbJong=JONG.indexOf(comb2); }
+            else{ kbJong=JONG.indexOf(sp[0]); kbFlush(); kbCho=CHO.indexOf(nj); kbCycPos='cho'; }
+            kbCycArm(); kbRender(); return;
+          }
+          kbCycStop();
+        }
         const list = kbCycPos==='jong'
           ? cyc.filter((j,ix)=> ix===0 || (JONG.indexOf(j)>0 && (keyId==='ws' || keyId==='wg' || JONG_NOCYC.indexOf(j)<0)))   // 두벌식 ㅅ 두 번 = 받침 ㅆ(있·했)
           : cyc;
@@ -3376,7 +3427,7 @@
         if(kbJong===0 && JONG.indexOf(j)>0){ kbJong=JONG.indexOf(j); kbCycPos='jong'; }
         else if(kbJong>0){
           const comb=JONG_COMB[JONG[kbJong]+j];
-          if(comb){ kbJong=JONG.indexOf(comb); kbCycPos=null; }
+          if(comb){ kbJong=JONG.indexOf(comb); kbCycPos='jong2'; }   // 겹받침 — 뒤 자음도 이어서 바꿀 수 있게
           else{ kbFlush(); kbCho=CHO.indexOf(j); kbCycPos='cho'; }
         }
         else{ kbFlush(); kbCho=CHO.indexOf(j); kbCycPos='cho'; }
@@ -3524,7 +3575,10 @@
           // 이어서 또 누르면 그 자리에서 계속 오갈 수 있게 차례를 살려둔다
           kbVCycKey=vKey; kbVCycStep=vStep-1; kbVCycArm();
         }
-        else if(QW_DEVOW[cur]) kbJung=JUNG.indexOf(QW_DEVOW[cur]);
+        /* ㅑ·ㅕ·ㅛ·ㅠ 는 두벌식에서 제 키가 따로 있다 — 한 번에 지운다(여 ← = ㅇ).
+           예전엔 ㅓ 로만 바뀌어, 이어 ㅑ 를 치면 '어ㅑ' 로 떨어졌다(2026-12-04).
+           ㅖ·ㅒ(ㅔ·ㅐ 두 번)는 그대로 한 단계씩. */
+        else if(QW_DEVOW[cur] && !(kbMode==='qw' && 'ㅑㅕㅛㅠ'.indexOf(cur)>=0)) kbJung=JUNG.indexOf(QW_DEVOW[cur]);
         else kbJung=-1;
       }else if(kbCho>=0){
         kbCho=-1;
@@ -3610,6 +3664,10 @@
         // 지난번에 줄여 둔 값을 풀고 원래 크기로 잰다
         const edEl=$('editor');
         edEl.classList.remove('fit1','fit2','fit3');
+        /* 쓸 수 있는 높이는 편집 화면의 높이로 잰다. 세로일 땐 innerHeight 와 같고,
+           '늘 세로' 로 돌려 놓았을 땐(html.rot90) 돌린 화면의 높이다 — innerHeight 로
+           재면 가로 화면 높이로 잘못 재서 저장 단추가 자판 밑에 깔렸다(2026-12-04). */
+        const VH=edEl.clientHeight||innerHeight;
         if(kp) kp.style.marginBottom='';
         eb.style.maxHeight='';
         let kbH=kbd.offsetHeight;
@@ -3620,7 +3678,7 @@
            보기에 17px 쯤 떨어진다. ✕ 가 판에 겹치면 저장 단추 모서리를 누르다
            사진 취소(✕)가 눌리므로 겹치지는 않게 한다. */
         let ED_KB_GAP=14;   // ✕ 가 자판 고르기 줄로 올라가 사이가 비어서 (예전 51)
-        let lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+        let lowTop=VH-kbH-ED_KB_GAP-ebH;
         /* 공동체 줄(2줄)이 생겨 판이 길어졌다. 작은 폰(예: 360×640)에서는
            자판 위에 다 안 들어가서, 예전처럼 위쪽에 두면 자판이 공동체
            2줄째를 덮었다. 먼저 ✕ 줄 밑 여백(40px)을 모자란 만큼만 줄이고
@@ -3631,7 +3689,7 @@
             const m=Math.max(8, m0-(50-lowTop));
             if(m<m0){
               kp.style.marginBottom=m+'px';
-              ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+              ebH=eb.offsetHeight; lowTop=VH-kbH-ED_KB_GAP-ebH;
             }
           }
         };
@@ -3642,13 +3700,13 @@
           edEl.classList.remove('fit1','fit2','fit3'); edEl.classList.add('fit'+i);
           if(kp) kp.style.marginBottom='';
           if(i>=2) ED_KB_GAP=8;
-          kbH=kbd.offsetHeight; ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+          kbH=kbd.offsetHeight; ebH=eb.offsetHeight; lowTop=VH-kbH-ED_KB_GAP-ebH;
           shrinkGap();
         }
         // 가장 작게 해도 모자라는 아주 작은 화면 — 예전처럼 판 안을 스크롤하게
         if(kbMode!=='qc' && lowTop<8){
-          eb.style.maxHeight=Math.max(120, innerHeight-kbH-ED_KB_GAP-8)+'px';
-          ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+          eb.style.maxHeight=Math.max(120, VH-kbH-ED_KB_GAP-8)+'px';
+          ebH=eb.offsetHeight; lowTop=VH-kbH-ED_KB_GAP-ebH;
         }
         if(kbMode!=='qc'){
           eb.style.top='auto';
@@ -3706,6 +3764,15 @@
         b.className=cls;        // 자판 키와 색이 달라야 고르는 판인 게 바로 보인다
         b.setAttribute('data-pick', ch);
         b.textContent=ch;
+        /* 아이폰(2026-12-04): 판 글자는 pointerdown 에서 바로 넣고 판을 지우므로, 뒤이어
+           오는 touchstart 는 이미 떨어져 나간 이 단추로 가서 #kbd 의 막기에 안 걸린다.
+           그러면 아이폰이 손 밑에 새로 드러난 '다시 찍기·저장·전화번호 칸' 에 흉내
+           mousedown·click 을 보내 자판이 닫히거나 전화번호 칸으로 넘어갔다.
+           떨어져 나간 단추에도 이 리스너는 그대로 불리므로 여기서 막는다.
+           막으면 click 도 안 오니 click 먹기(kbEatClick)는 풀어 둔다. */
+        if(KB_IOS && window.PointerEvent){
+          b.addEventListener('touchstart', ev=>{ if(ev.cancelable){ ev.preventDefault(); kbEatClick=0; } }, {passive:false});
+        }
         kbPop.appendChild(b);
       };
       (sur||[]).forEach(ch=>add(ch,'kbPick kbPickSur'));
@@ -3932,6 +3999,13 @@
       e.preventDefault();
       kbPtrSeenAt=performance.now();
       const at=kbEvtTime(e);   // 손가락이 닿은 시각 — '빠르게 두 번' 판단에 쓴다
+      /* 이름이 빈 첫 글자(ㄱ·ㅅ·ㅂ·ㅇ — 성씨 판 키)는 뗄 때 들어간다. 그 손가락을 떼기
+         전에 다른 엄지가 다음 키(ㅣ 등)를 누르면 그 키가 먼저 들어가 '이' 가 'ㅣㅇ' 이
+         됐다(2026-12-04). 다른 손가락이 눌리면 기다리던 첫 키를 먼저 넣는다. */
+      if(kbPopDown && kbPopPtrId!=null && e.pointerId!==kbPopPtrId && !kbPopFired){
+        const pb=kbPopDown; clearTimeout(kbPopTimer); kbPopDown=null; kbPopPtrId=null;
+        kbDirect(pb, at);
+      }
       clearTimeout(kbPopTimer); kbPopFired=false; kbPopSetHover(null);
       const b=e.target.closest('button');
       if(!b) return;
