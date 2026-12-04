@@ -379,7 +379,7 @@
 
   /* ── 사진 + 이름 입력 화면 ── */
   #editor{
-    position:fixed;inset:0;z-index:50;display:none;background:#000;flex-direction:column;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;background:#000;flex-direction:column;
   }
   #editor.on{display:flex;}
   /* 여러 장을 골랐다가 마음이 바뀌었을 때, 남은 사진을 하나씩 넘기지 않고
@@ -594,7 +594,7 @@
   #kbd button:active{filter:brightness(.9);}
   /* 방금 누른 키는 다음 키를 누를 때까지 살짝 분홍빛이 남는다 — 자판 자리를 익히기 쉽게 (2026-11-20 사용자 요청) */
   #kbd button.kbRecent::after{
-    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+    content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;border-radius:inherit;
     background:rgba(255,92,150,.32);box-shadow:inset 0 0 0 2px rgba(255,70,140,.55);
   }
   #kbd button:active::before{opacity:.3;}
@@ -829,6 +829,59 @@
     #kbd{gap:5px;}
     .kbRow{gap:5px;}
   }
+  /* ── 화면이 모자랄 때 단계적으로 줄이기 (2026-12-04, 작은 아이폰) ──
+     자판을 띄울 때 kbShow 가 화면 높이를 재서, 입력판+자판이 다 안 들어가면
+     #editor 에 fit1 → fit2 → fit3 를 차례로 붙여 본다. 화면 크기(media query)로
+     미리 정하지 않는 건, 같은 아이폰이라도 사파리·카톡 안 브라우저·홈 화면 앱·
+     '화면 확대' 설정에 따라 쓸 수 있는 높이가 제각각이라서다.
+     (작은 아이폰 사파리 320×460 에서 이름 칸이 자판 밑으로 숨었고,
+      375×548 에서는 다시 찍기·저장이 잘렸다) */
+  #editor.fit1 #kbd{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+  #editor.fit1 #kbdQW{gap:10px;}
+  #editor.fit1 #kbdQW .qwoFnRow{margin-top:6px;}
+  #editor.fit1 #kbdQW button{height:48px;font-size:21px;}
+  #editor.fit1 #kbd #kbdQW .kbVowel{font-size:21px;}
+  #editor.fit1 #kbdQW .kbFn{font-size:15px;}
+  #editor.fit1 #kbdNum{gap:8px;}
+  #editor.fit1 #kbdNum button{height:50px;font-size:24px;}
+  #editor.fit1 #edBottom{gap:7px;padding:8px 0;}
+  #editor.fit1 #edComm button{height:32px;}
+  #editor.fit1 #edBottom input{padding:9px 12px;}
+  #editor.fit1 #edActions>button{padding:11px;}
+
+  #editor.fit2 #kbd{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom));}
+  #editor.fit2 #kbdQW{gap:7px;}
+  #editor.fit2 #kbdQW .qwoFnRow{margin-top:4px;}
+  #editor.fit2 #kbdQW button{height:42px;font-size:20px;}
+  #editor.fit2 #kbd #kbdQW .kbVowel{font-size:20px;}
+  #editor.fit2 #kbdQW .kbFn{font-size:14px;}
+  #editor.fit2 #kbdNum{gap:6px;}
+  #editor.fit2 #kbdNum button{height:44px;font-size:22px;}
+  #editor.fit2 #edBottom{gap:5px;padding:6px 0;}
+  #editor.fit2 #edComm{gap:4px;margin-bottom:2px;}
+  #editor.fit2 #edComm button{height:28px;font-size:12.5px;}
+  #editor.fit2 #edBottom input{padding:7px 10px;font-size:18px;}
+  #editor.fit2 #edActions>button{padding:8px;font-size:15px;}
+  #editor.fit2 #kbdPick #edCancelBtn{flex-basis:36px;width:36px;height:36px;font-size:17px;}
+
+  #editor.fit3 #kbd{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom));}
+  #editor.fit3 #kbdQW{gap:5px;}
+  #editor.fit3 #kbdQW .qwoFnRow{margin-top:3px;}
+  #editor.fit3 #kbdQW button{height:38px;font-size:19px;}
+  #editor.fit3 #kbd #kbdQW .kbVowel{font-size:19px;}
+  #editor.fit3 #kbdQW .kbFn{font-size:13px;}
+  #editor.fit3 #kbdNum{gap:5px;}
+  #editor.fit3 #kbdNum button{height:38px;font-size:20px;}
+  #editor.fit3 #edBottom{gap:4px;padding:4px 0;}
+  #editor.fit3 #edComm{gap:3px;margin-bottom:1px;}
+  #editor.fit3 #edComm button{height:26px;font-size:12px;}
+  #editor.fit3 #edBottom input{padding:5px 10px;font-size:17px;}
+  #editor.fit3 #edActions>button{padding:6px;font-size:14px;}
+  #editor.fit3 #kbdPick #edCancelBtn{flex-basis:32px;width:32px;height:32px;font-size:15px;}
+  /* 공동체 단추 안 두 줄 글자(어센트/(청년부), 공동체/없음)는 낮아진 칸에 맞게 */
+  #editor.fit2 #edComm button small, #editor.fit3 #edComm button small{font-size:9px;margin-top:0;}
+  #editor.fit2 #edComm button.two, #editor.fit3 #edComm button.two{font-size:10.5px;line-height:1.1;}
+
   /* 폭이 좁은 폰에서는 ㅅ 키의 작은 글자 넉 자(ㅈㅊㅆㅉ)가 키보다 넓어져
      끝의 ㅉ 이 잘렸다(320px 에서 42.4px vs 키 안쪽 38px). 좁을 때만 줄인다. */
   @media (max-width:374px){
@@ -838,7 +891,7 @@
   /* ── 촬영 멘트 모음 (전체 보기) ── */
   /* ── 촬영 준비 체크 ── 멘트 모음과 같은 모양새로 맞춘다 */
   #readyModal{
-    position:fixed;inset:0;z-index:70;display:none;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:none;
     background:rgba(20,15,25,.72);backdrop-filter:blur(2px);
   }
   #readyModal.on{display:block;}
@@ -904,7 +957,7 @@
   #readyReset{background:#efe6f5;color:#614878;}
   #readyClose{background:#614878;color:#fff;}
   #mentModal{
-    position:fixed;inset:0;z-index:70;display:none;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:none;
     background:rgba(20,15,25,.72);backdrop-filter:blur(2px);
   }
   #mentModal.on{display:block;}
@@ -949,7 +1002,7 @@
      (JS가 매번 인라인 style 로 덮어씀) 여기에 CSS 트랜지션을 걸면 서로
      부딪힌다 — 그래서 열림 애니메이션은 감싸는 #thumbViewInner 에 준다. */
   #thumbView{
-    position:fixed;inset:0;z-index:80;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;
     background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;
     touch-action:none;
     opacity:0;pointer-events:none;
@@ -1020,7 +1073,7 @@
 
   /* ── 벽걸이 태블릿 확인 화면 (주소 뒤에 #tv 를 붙여서 열기) ── */
   #tv{
-    position:fixed;inset:0;z-index:60;display:none;background:#0d0b10;color:#fff;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:none;background:#0d0b10;color:#fff;
     flex-direction:column;align-items:center;justify-content:center;padding:3vh 3vw;
   }
   #tv.on{display:flex;}
@@ -1095,7 +1148,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v293</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v294</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -2657,7 +2710,7 @@
       const stage=$('edStage');
       const prevCanvas=stage.querySelector('canvas');
       if(prevCanvas) prevCanvas.remove();
-      baseCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;transform-origin:center center;';
+      baseCanvas.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;transform-origin:center center;';
       stage.appendChild(baseCanvas);
       $('edBottom').style.transition='none';
       $('edBottom').style.opacity='1';   // 직전에 오른쪽으로 끌다 만 상태가 남아있을 수 있으니 매 사진마다 되돌려둔다
@@ -3553,29 +3606,45 @@
            ★ 두벌식C 는 예외 — 꾹 누르면 성씨 판이 자판 위로 크게(최대 약
              210px) 펼쳐져서, 판을 자판에 붙이면 이름칸을 덮는다. 그때는
              예전처럼 위쪽에 둔다. 화면이 너무 짧아 위가 모자랄 때도 그렇다. */
-        const kbH=kbd.offsetHeight;
         // 지난번에 줄여 둔 값을 풀고 원래 크기로 잰다
+        const edEl=$('editor');
+        edEl.classList.remove('fit1','fit2','fit3');
         if(kp) kp.style.marginBottom='';
         eb.style.maxHeight='';
+        let kbH=kbd.offsetHeight;
         let ebH=eb.offsetHeight;
+        kbPlacedH=innerHeight;
         /* 입력판과 자판 사이 — ✕(44px) 가 들어갈 만큼만. (예전 66 에서 15px 줄여
            판을 더 내렸다.) 판에 안쪽 여백(14px)이 있어 저장 단추와 ✕ 는 눈으로
            보기에 17px 쯤 떨어진다. ✕ 가 판에 겹치면 저장 단추 모서리를 누르다
            사진 취소(✕)가 눌리므로 겹치지는 않게 한다. */
-        const ED_KB_GAP=14;   // ✕ 가 자판 고르기 줄로 올라가 사이가 비어서 (예전 51)
+        let ED_KB_GAP=14;   // ✕ 가 자판 고르기 줄로 올라가 사이가 비어서 (예전 51)
         let lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
         /* 공동체 줄(2줄)이 생겨 판이 길어졌다. 작은 폰(예: 360×640)에서는
            자판 위에 다 안 들어가서, 예전처럼 위쪽에 두면 자판이 공동체
            2줄째를 덮었다. 먼저 ✕ 줄 밑 여백(40px)을 모자란 만큼만 줄이고
            (최소 8px), 그래도 모자라면 판 안을 스크롤하게 해서 늘 자판 위에 둔다. */
-        if(kbMode!=='qc' && lowTop<50 && kp){
-          const m0=parseFloat(getComputedStyle(kp).marginBottom)||0;
-          const m=Math.max(8, m0-(50-lowTop));
-          if(m<m0){
-            kp.style.marginBottom=m+'px';
-            ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+        const shrinkGap=()=>{
+          if(kbMode!=='qc' && lowTop<50 && kp){
+            const m0=parseFloat(getComputedStyle(kp).marginBottom)||0;
+            const m=Math.max(8, m0-(50-lowTop));
+            if(m<m0){
+              kp.style.marginBottom=m+'px';
+              ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+            }
           }
+        };
+        shrinkGap();
+        /* 그래도 모자라면(작은 아이폰 등) 자판·입력판을 한 단계씩 줄인다(CSS fit1~3).
+           다 들어가는 가장 큰 단계에서 멈춘다. */
+        for(let i=1; kbMode!=='qc' && lowTop<8 && i<=3; i++){
+          edEl.classList.remove('fit1','fit2','fit3'); edEl.classList.add('fit'+i);
+          if(kp) kp.style.marginBottom='';
+          if(i>=2) ED_KB_GAP=8;
+          kbH=kbd.offsetHeight; ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
+          shrinkGap();
         }
+        // 가장 작게 해도 모자라는 아주 작은 화면 — 예전처럼 판 안을 스크롤하게
         if(kbMode!=='qc' && lowTop<8){
           eb.style.maxHeight=Math.max(120, innerHeight-kbH-ED_KB_GAP-8)+'px';
           ebH=eb.offsetHeight; lowTop=innerHeight-kbH-ED_KB_GAP-ebH;
@@ -3597,8 +3666,23 @@
         eb.style.maxHeight='';
         if(kp) kp.style.marginBottom='';
         cb.style.top=''; cb.style.bottom='';
+        $('editor').classList.remove('fit1','fit2','fit3');   // 자판이 없으면 원래 크기
       }
     }
+    /* ── 화면 높이가 바뀌면 자판 자리를 다시 잡는다 (2026-12-04) ──
+       아이폰 사파리는 주소창이 접히고 펴질 때마다 쓸 수 있는 높이가 달라진다.
+       ⇧ 가 켜져 있거나 성씨 판이 열려 있을 때는 건드리지 않는다(kbShow 가 닫는다). */
+    let kbPlacedH=0, kbFitRaf=0;
+    function kbRefit(){
+      cancelAnimationFrame(kbFitRaf);
+      kbFitRaf=requestAnimationFrame(()=>{
+        if(!kbTarget || kbShift || !kbPop.hidden) return;
+        if(Math.abs(innerHeight-kbPlacedH)<20) return;
+        kbShow(kbTarget);
+      });
+    }
+    window.addEventListener('resize', kbRefit);
+    if(window.visualViewport) window.visualViewport.addEventListener('resize', kbRefit);
     /* 이름→전화번호로 넘어갈 때 잠깐 둘 다 포커스가 없는 순간이 생긴다.
        그때 자판이 깜빡 닫혔다 열리지 않게, 닫기는 한 박자 미뤘다가
        그 사이 다른 칸이 포커스를 받으면 취소한다. */
@@ -4141,6 +4225,17 @@
     });
     nI.addEventListener('blur', kbHideSoon);
     tI.addEventListener('focus', ()=>{ kbKeepOpen(); kbShow('tel'); telFit(); });
+    /* 아이폰 사파리는 칸에 포커스가 가면 화면 전체를 밀어 올릴 때가 있다
+       (body 가 overflow:hidden 이어도). 그러면 보이는 키 자리와 실제로 눌리는
+       자리가 어긋난다 — 편집 화면이 떠 있는 동안은 늘 맨 위로 되돌린다. */
+    function edUnscroll(){
+      try{
+        if($('editor').classList.contains('on') && (window.scrollX || window.scrollY)) window.scrollTo(0,0);
+      }catch(e){}
+    }
+    nI.addEventListener('focus', ()=>setTimeout(edUnscroll, 0));
+    tI.addEventListener('focus', ()=>setTimeout(edUnscroll, 0));
+    window.addEventListener('scroll', edUnscroll, {passive:true});
     tI.addEventListener('blur', kbHideSoon);
 
     /* 아이폰 사파리엔 이 API 자체가 없다 — 그런 폰에서는 버튼이 아예 안 나타나서
