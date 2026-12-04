@@ -1148,7 +1148,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v294</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v295</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -3572,6 +3572,7 @@
     kbPaintShift();
     kbApplyMode();
     $('kbdPick').addEventListener('pointerdown', e=>{ e.preventDefault(); });
+    $('kbdPick').addEventListener('mousedown', e=>e.preventDefault());   // 아이폰 흉내 mousedown 도(2026-12-04)
     $('kbdPick').addEventListener('click', e=>{
       const b=e.target.closest('button');
       if(!b) return;
@@ -4270,6 +4271,9 @@
     if(nameClrBtn){
       nameWrap.classList.add('hasClr');
       nameClrBtn.addEventListener('pointerdown', e=>e.preventDefault());   // 자판이 닫히지 않게
+      /* 아이폰은 pointerdown 을 막아도 손을 뗀 뒤 흉내 mousedown 을 따로 보내서
+         이름 칸 포커스를 빼 간다 — 그러면 자판이 닫혀 다시 칸을 눌러야 했다(2026-12-04) */
+      nameClrBtn.addEventListener('mousedown', e=>e.preventDefault());
       nameClrBtn.addEventListener('click', ()=>{
         kbResetFrom(''); kbRender();
         if(hintEl.textContent.indexOf('입력')>=0) hintEl.textContent='';
@@ -4293,6 +4297,7 @@
     if(telClrBtn){
       telWrap.classList.add('hasClr');
       telClrBtn.addEventListener('pointerdown', e=>e.preventDefault());
+      telClrBtn.addEventListener('mousedown', e=>e.preventDefault());   // 아이폰 — 위 이름 ✕ 와 같은 까닭
       telClrBtn.addEventListener('click', ()=>{
         telSetDigits('');
         if(hintEl.textContent.indexOf('입력')>=0) hintEl.textContent='';
