@@ -1179,7 +1179,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v301</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v302</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -2871,7 +2871,7 @@
       nI.value=info.name||'';
       kbResetFrom(nI.value);   // 자판의 조합 상태도 맞춘다
       const d=(info.tel||'').replace(/\D/g,'');
-      telSetDigits(d.startsWith('010') ? d.slice(3) : '');
+      telSetDigits(d.length===8 ? '010'+d : d);
       hintEl.textContent='✏️ 고치는 중 — 저장하면 이 사진이 고쳐집니다';
       againPaint();
     }
@@ -4388,60 +4388,27 @@
          쓴다. tI.value 를 그대로 쓰면 X 가 섞여 들어간다. */
     let telRaw='';                      // 010 뒤의 8자리. 0~8글자.
     function telRender(){
-      const a=(telRaw.slice(0,4)+'0000').slice(0,4);   // 빈 자리는 X 대신 0 (2026-12-10 사용자 요청)
-      const b=(telRaw.slice(4,8)+'0000').slice(0,4);
-      tI.value='010\u2212'+a+'\u2212'+b;   // 하이픈(-)은 숫자보다 아래에 붙어 보여서 숫자 가운데 높이의 빼기표(−)로 (2026-12-10 사용자 요청)
+      /* 010 도 직접 친다 (2026-12-10 사용자 요청) — 11자리 전부, 빈 자리는 0 */
+      const f=(telRaw+'00000000000').slice(0,11);
+      tI.value=f.slice(0,3)+'\u2212'+f.slice(3,7)+'\u2212'+f.slice(7,11);   // 하이픈(-)은 숫자보다 아래에 붙어 보여서 숫자 가운데 높이의 빼기표(−)로 (2026-12-10 사용자 요청)
       try{ againPaint(); }catch(e){}   // 전화번호가 바뀌어도 단추 글씨를 맞춘다
     }
     function telDigits(){ return telRaw; }
     function telSetDigits(d){
       telPre='';
-      d=(d||'').replace(/\D/g,'');
-      // 010 을 붙인 통째 번호가 들어오면(정확히 11자리) 앞 010 을 뗀다.
-      // ★ '>8' 로 두면 8자리가 찬 뒤 9번째를 누를 때 이 줄이 걸려서,
-      //   9번째를 버리는 대신 번호 전체가 세 칸 밀렸다.
-      if(d.length===11 && d.startsWith('010')) d=d.slice(3);
-      telRaw=d.slice(0,8);
+      telRaw=(d||'').replace(/\D/g,'').slice(0,11);   // 010 까지 11자리 (2026-12-10 사용자 요청: 010 도 입력)
       telRender();
     }
-    /* ───── 010 은 무시 ─────
-       칸에 이미 010 이 적혀 있는데도 손에 익은 대로 0·1·0 부터 누르는
-       일이 많다. 그 010 은 받지 않는다.
-       ★ 아직 한 자도 안 적었을 때 누른 0, 01 은 화면에 바로 쓰지 않고
-         telPre 에 잠깐 들고 있다. 010 이 되면 통째로 버리고, 다른 숫자가
-         오면 그냥 버린다.
-         010 뒤의 가운데 자리는 0 으로 시작하지 않는다(010-0xxx 번호는 없다) —
-         그래서 맨 앞에서 누른 0 은 언제나 '010 을 치던 중' 이다.
-         (가운데에 들어간 010, 예: 010-2010-xxxx 는 그대로 받는다) */
     let telPre='';
-    /* 삼킨 키도 눌린 건 보이게 칸을 잠깐 깜빡인다.
-       ★ 예전엔 아무 반응이 없어서, 0 을 누른 봉사자가 안 눌린 줄 알고
-         한 번 더 눌렀다 — 그게 아래 '0 두 번' 버그의 시작이었다. */
     function telBlink(){
       tI.classList.remove('telBlink'); void tI.offsetWidth; tI.classList.add('telBlink');
     }
     function telPush(nd){
-      if(telRaw.length>=8) return;        // 8자리가 다 찼으면 더 받지 않는다
-      if(!telRaw){
-        const p=telPre+nd;
-        if('010'.startsWith(p)){         // 0 → 01 → 010
-          telPre = (p==='010') ? '' : p;
-          telBlink();
-          return;                         // 화면은 010-XXXX-XXXX 그대로
-        }
-        /* ★ 010 이 깨졌을 때 방금 누른 0 을 칸에 쓰면 안 된다.
-             가운데 첫 자리는 0 이 될 수 없다. 예전엔 여기서 그대로 흘려넣어서,
-             0 을 두 번 누르면 010-0XXX 가 되고 이어 친 번호가 통째로 한 칸
-             밀린 채(010-9876-5432 → 010-0987-6543) 경고 없이 저장됐다.
-             이 0 은 '010 을 다시 치기 시작한 것' 으로 본다. */
-        if(nd==='0'){ telPre='0'; telBlink(); return; }
-        telPre='';                        // 010 이 아니었다 — 들고 있던 0·01 은 버린다
-      }
+      if(telRaw.length>=11){ telBlink(); return; }   // 11자리가 다 찼으면 더 받지 않는다
       telSetDigits(telRaw+nd);
     }
-    /* 저장·이름표에 쓸 진짜 번호. 한 자도 안 적었으면 빈 값이다
-       (안 그러면 아무것도 안 적어도 '010' 이 적힌 것으로 저장된다). */
-    function telValue(){ return telRaw ? fmtTel('010'+telRaw) : ''; }
+    /* 저장·이름표에 쓸 진짜 번호. 한 자도 안 적었으면 빈 값이다 */
+    function telValue(){ return telRaw ? fmtTel(telRaw) : ''; }
     telRender();                        // 처음부터 010-XXXX-XXXX 로 보이게
 
     /* ───── 전화번호를 칸에 꽉 차게 ─────
