@@ -827,7 +827,7 @@
   #kbdNum{display:flex;flex-direction:column;gap:10px;}
   #kbdNum[hidden]{display:none;}
   .numRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
-  #kbdNum button{height:66px;font-size:28px;letter-spacing:2px;}
+  #kbdNum button{height:59px;/* 숫자 단추 높이 10% 줄임 (2026-12-10 사용자 요청, 예전 66px) */font-size:28px;letter-spacing:2px;}
   /* 숫자판은 두 색만 쓴다 — 숫자는 푸른 유리(한글 자판의 자음 키와 같은 색),
      CLR·이전 같은 기능 키는 보라 유리. 예전엔 숫자마다 무지개 색을 줬는데
      열두 가지 색이 한꺼번에 보여 어지러웠다. */
@@ -855,7 +855,7 @@
     #kbd button{height:47px;font-size:20px;}
     #kbd .kbVowel{font-size:23px;}
     #kbd .kbFn{font-size:15px;}
-    #kbdNum button{height:55px;font-size:24px;}
+    #kbdNum button{height:49.5px;font-size:24px;}
     #kbdQW button{height:54px;font-size:21px;}
     #kbd #kbdQW .kbVowel{font-size:21px;}
     #kbdQW .kbFn{font-size:15px;}
@@ -882,7 +882,7 @@
   #editor.fit1 #kbd #kbdQW .kbVowel{font-size:21px;}
   #editor.fit1 #kbdQW .kbFn{font-size:15px;}
   #editor.fit1 #kbdNum{gap:8px;}
-  #editor.fit1 #kbdNum button{height:50px;font-size:24px;}
+  #editor.fit1 #kbdNum button{height:45px;font-size:24px;}
   #editor.fit1 #edBottom{gap:7px;padding:8px 0;}
   #editor.fit1 #edComm button{height:32px;}
   #editor.fit1 #edBottom input{padding:9px 12px;}
@@ -895,7 +895,7 @@
   #editor.fit2 #kbd #kbdQW .kbVowel{font-size:20px;}
   #editor.fit2 #kbdQW .kbFn{font-size:14px;}
   #editor.fit2 #kbdNum{gap:6px;}
-  #editor.fit2 #kbdNum button{height:44px;font-size:22px;}
+  #editor.fit2 #kbdNum button{height:39.5px;font-size:22px;}
   #editor.fit2 #edBottom{gap:5px;padding:6px 0;}
   #editor.fit2 #edComm{gap:4px;margin-bottom:2px;}
   #editor.fit2 #edComm button{height:28px;font-size:12.5px;}
@@ -910,7 +910,7 @@
   #editor.fit3 #kbd #kbdQW .kbVowel{font-size:19px;}
   #editor.fit3 #kbdQW .kbFn{font-size:13px;}
   #editor.fit3 #kbdNum{gap:5px;}
-  #editor.fit3 #kbdNum button{height:38px;font-size:20px;}
+  #editor.fit3 #kbdNum button{height:34px;font-size:20px;}
   #editor.fit3 #edBottom{gap:4px;padding:4px 0;}
   #editor.fit3 #edComm{gap:3px;margin-bottom:1px;}
   #editor.fit3 #edComm button{height:26px;font-size:12px;}
@@ -1187,7 +1187,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v304</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v305</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
