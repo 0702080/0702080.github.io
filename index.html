@@ -617,6 +617,15 @@
      특정도가 같으면서 더 뒤에 있어 모음만 커져 보였다. #kbd 를 앞에 붙여
      특정도를 올려서 이 값이 이기게 한다. */
   #kbd #kbdQW .kbVowel{font-size:24px;}
+  /* 키에 숨어 있는 글자를 작게 적어 둔다. ㅈ·ㅎ 은 제 키가 없이 ㅅ·ㅇ 에
+     얹혀 있어서(빠르게 두 번), 적어 두지 않으면 어디 있는지 알 길이
+     없었다 (2026-12-09 사용자 요청). ㅑ·ㅕ·ㅛ·ㅠ·ㄲ 따위는 제 키가
+     따로 보이므로 적지 않는다 — 다 적으면 자판이 빽빽해진다. */
+  #kbd #kbdQW button[data-k2]{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:1px;line-height:1;
+  }
+  #kbd #kbdQW .kbSub{font-size:13px;font-weight:800;opacity:.62;letter-spacing:0;}
   #kbdQW .kbFn{font-size:18px;}
   #kbdQW .qwoWide{flex:1.45 1 0;font-size:18px;}
   #kbdQW .qwoNext{flex:1.4 1 0;}
@@ -1148,7 +1157,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v297</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v298</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -1329,15 +1338,17 @@
         모음은 그대로(오른쪽). 한 줄 최대 9칸이라 키가 넓다(10·9·7 → 9·8·9).
         ⇧ 로 된소리(ㄲㄸㅃㅆㅉ)·ㅒ·ㅖ — 그 짝은 키를 옮겨도 키에 붙어 다닌다.
         길게 누르면(data-lk) ㄱ→ㄲ ㄷ→ㄸ ㅂ→ㅃ ㅅ→ㅆ ㅈ→ㅊ ㅇ→ㅎ ㅐ→ㅒ ㅔ→ㅖ.
-        ㅅ 은 빠르게 두 번 누르면(data-cyc, 0.5초 안) ㅆ. -->
+        빠르게 두 번(data-cyc·QW_DBL, 0.5초 안) — 자음 ㄱ→ㄲ ㄷ→ㄸ ㅂ→ㅃ
+        ㅅ→ㅈ(세 번 ㅊ) ㅇ→ㅎ, 모음 ㅏ→ㅑ ㅓ→ㅕ ㅗ→ㅛ ㅜ→ㅠ ㅐ→ㅒ ㅔ→ㅖ.
+        그 중 ㅈ·ㅎ 은 제 키가 없어서 ㅅ·ㅇ 키에 작게 적어 둔다(data-k2). -->
    <div id="kbdQW" hidden>
     <!-- 한 줄 8칸 (2026-11-20 사용자 요청): 자음 4 · 모음 4.
          ㅂㅈㄷㄱ ㅕㅑㅐㅔ / ㅁㄴㅇㄹ ㅗㅓㅏㅣ / ㅋㅌㅊㅍ ㅛㅠㅜㅡ / ㅅ ㅎ ⇧ 다음 ←이전.
          ⇧·길게 누르기로 된소리(ㄲㄸㅃㅆㅉ)·ㅒ·ㅖ, ㅅ·ㅔ·ㅐ 빠르게 두 번 = ㅆ·ㅖ·ㅒ. -->
     <div class="qwoRow">
-      <button type="button" class="kbCons" data-k="ㅂ" data-sk="ㅃ" data-lk="ㅃ" data-sur="박,배,백,변"></button
-      ><button type="button" class="kbCons" data-k="ㅅ" data-slot="ㅈ" data-sk="ㅆ" data-lk="ㅆ" data-cyc="wj" data-sur="서,신,송,손"></button
-      ><button type="button" class="kbCons" data-k="ㄷ" data-sk="ㄸ" data-lk="ㄸ"></button
+      <button type="button" class="kbCons" data-k="ㅂ" data-sk="ㅃ" data-lk="ㅃ" data-cyc="wb" data-sur="박,배,백,변"></button
+      ><button type="button" class="kbCons" data-k="ㅅ" data-k2="ㅈㅊ" data-slot="ㅈ" data-sk="ㅆ" data-lk="ㅆ" data-cyc="wj" data-sur="서,신,송,손"></button
+      ><button type="button" class="kbCons" data-k="ㄷ" data-sk="ㄸ" data-lk="ㄸ" data-cyc="wd"></button
       ><button type="button" class="kbCons" data-k="ㄱ" data-sk="ㄲ" data-lk="ㄲ" data-cyc="wg" data-sur="김,강,권,고"></button
       ><button type="button" class="kbVowel" data-k="ㅕ"></button
       ><button type="button" class="kbVowel" data-k="ㅑ"></button
@@ -1347,7 +1358,7 @@
     <div class="qwoRow">
       <button type="button" class="kbCons" data-k="ㅁ"></button
       ><button type="button" class="kbCons" data-k="ㄴ"></button
-      ><button type="button" class="kbCons" data-k="ㅇ" data-cyc="wo" data-sur="이,윤,임,오"></button
+      ><button type="button" class="kbCons" data-k="ㅇ" data-k2="ㅎ" data-cyc="wo" data-sur="이,윤,임,오"></button
       ><button type="button" class="kbCons" data-k="ㄹ"></button
       ><button type="button" class="kbVowel" data-k="ㅗ"></button
       ><button type="button" class="kbVowel" data-k="ㅓ"></button
@@ -3287,12 +3298,15 @@
       wo:['ㅇ','ㅎ'],  // 두벌식 ㅇ — 빠르게 두 번이면 언제나 ㅎ(이현). 강영처럼 ㅇ 두 개는 0.5초 쉬고 (2026-11-20 사용자 요청)
       wj:['ㅅ','ㅈ','ㅊ'],  // 두벌식 첫 줄 둘째 키 — ㅅ, 빠르게 두 번 ㅈ, 세 번 ㅊ (2026-11-20 사용자 요청)
       wg:['ㄱ','ㄲ'],  // 두벌식 ㄱ — 빠르게 두 번이면 ㄲ (2026-11-20 사용자 요청)
-      ws:['ㅅ','ㅆ']   // 두벌식 ㅅ — 빠르게 두 번이면 ㅆ (2026-11-20 사용자 요청, 예전 ㅅ→ㅈ→ㅊ)
+      ws:['ㅅ','ㅆ'],  // 두벌식 ㅅ — 빠르게 두 번이면 ㅆ (2026-11-20 사용자 요청, 예전 ㅅ→ㅈ→ㅊ)
+      /* 된소리를 ⇧ 나 길게 누르기 없이도 낸다 — ㄱ 과 같은 방식으로
+         ㅂ·ㄷ 도 빠르게 두 번 (2026-12-09 사용자 요청) */
+      wb:['ㅂ','ㅃ'], wd:['ㄷ','ㄸ']
     };
     /* 끝에서 처음으로 돌아가지 않고 마지막 글자에 멈추는 키.
        ㅅ→ㅈ 다음 "두 번 더" 누르는 사람도 있어서, 돌아가게 두면 네 번째에
        ㅅ 으로 되돌아가 버린다. 멈춰 두면 세 번이든 네 번이든 ㅊ 이다. */
-    const CJ_NOWRAP={ ws:1, wg:1, wj:1, wo:1 };
+    const CJ_NOWRAP={ ws:1, wg:1, wj:1, wo:1, wb:1, wd:1 };
     /* 두벌식C 모음 — 거듭 누르면 다음 모음이 된다(ㅗ→ㅛ, ㅏ→ㅐ→ㅑ→ㅒ).
        ㅐ·ㅔ 는 따로 키도 있지만 ㅏ·ㅓ 키에서 두 번째로도 나오게 해 뒀다 —
        이름에는 ㅑ·ㅕ 보다 ㅐ·ㅔ 가 훨씬 자주 나오므로(재·세·태·혜) 두 번
@@ -3305,8 +3319,16 @@
     const QW_VOW={
       v1:['ㅣ','ㅡ'], v2:['ㅏ','ㅐ','ㅑ','ㅒ'], v3:['ㅓ','ㅔ','ㅕ','ㅖ'],
       v4:['ㅗ','ㅛ','ㅜ','ㅠ'],
-      v5:['ㅜ','ㅠ'], v6:['ㅡ'], v7:['ㅐ','ㅒ'], v8:['ㅔ','ㅖ']
+      v5:['ㅜ','ㅠ'], v6:['ㅡ'], v7:['ㅐ','ㅒ'], v8:['ㅔ','ㅖ'],
+      /* 본래 두벌식 모음 키 — 빠르게 두 번 누르면 획이 하나 붙는다
+         (2026-12-09 사용자 요청). ㅑ·ㅕ·ㅛ·ㅠ 키도 그대로 있으니,
+         손을 옮기든 그 자리에서 한 번 더 누르든 둘 다 된다. */
+      va:['ㅏ','ㅑ'], veo:['ㅓ','ㅕ'], vo:['ㅗ','ㅛ'], vu:['ㅜ','ㅠ']
     };
+    /* 빠르게 두 번 누르면 바뀌는 모음 키와 그 차례.
+       연달아 같은 모음을 치는 말은 한글에 없으므로(음절 사이에 반드시
+       자음이 끼어든다) 제대로 치던 글자를 가로채는 일은 없다. */
+    const QW_DBL={ 'ㅐ':'v7', 'ㅔ':'v8', 'ㅏ':'va', 'ㅓ':'veo', 'ㅗ':'vo', 'ㅜ':'vu' };
     /* 지울 때 되돌릴 짝 — 거듭 눌러 바뀐 모음은 한 단계만 되돌린다
        ("요"에서 지우면 "오", 통째로 사라지면 안 된다). */
     const QW_DEVOW={'ㅑ':'ㅏ','ㅕ':'ㅓ','ㅛ':'ㅗ','ㅠ':'ㅜ','ㅒ':'ㅐ','ㅖ':'ㅔ'};
@@ -3656,7 +3678,20 @@
     function kbPaintShift(){
       $('kbdQW').querySelectorAll('button[data-k]').forEach(b=>{
         const sk=b.getAttribute('data-sk');
-        b.textContent=(kbShift && sk) ? sk : b.getAttribute('data-k');
+        const up=!!(kbShift && sk);
+        const main=up ? sk : b.getAttribute('data-k');
+        const k2=b.getAttribute('data-k2');
+        /* 숨은 둘째 글자(ㅅ 의 ㅈ, ㅇ 의 ㅎ)는 큰 글자 아래 작게 붙인다.
+           ⇧ 가 켜져 그 키가 다른 글자(ㅆ)를 내는 동안에는 감춘다 —
+           날 글자가 둘이면 어느 쪽이 나올지 헷갈린다. */
+        if(k2 && !up){
+          b.textContent='';
+          const m=document.createElement('span'); m.textContent=main;
+          const s=document.createElement('span'); s.className='kbSub'; s.textContent=k2;
+          b.appendChild(m); b.appendChild(s);
+        }else{
+          b.textContent=main;
+        }
       });
       const sh=$('kbdQW').querySelector('button[data-fn="shift"]');
       if(sh) sh.classList.toggle('on', kbShift);
@@ -4218,7 +4253,8 @@
       if(k){
         const sk=b.getAttribute('data-sk');
         /* ㅔ·ㅐ 를 빠르게 두 번 누르면 ㅖ·ㅒ (2026-11-20 사용자 요청) — 두벌식C 모음과 같은 장치 */
-        if(!kbShift && (k==='ㅔ'||k==='ㅐ')){ kbCycStop(); kbQwVowel(k==='ㅔ'?'v8':'v7'); if(kbVCycTimer) kbVCycArm(KB_QUICK); return; }   // '빠르게' 두 번 — 닿은 시각끼리 0.5초 안
+        const dv=QW_DBL[k];
+        if(!kbShift && dv){ kbCycStop(); kbQwVowel(dv); if(kbVCycTimer) kbVCycArm(KB_QUICK); return; }   // '빠르게' 두 번 — 닿은 시각끼리 0.5초 안
         kbVCycStop();
         /* 거듭 누르기 키(ㅅ→ㅈ→ㅊ) — 두벌식C 와 같은 장치(kbCons)를 쓴다.
            다른 글자를 치면 끝나고, 받침 자리에서도 맞게 바뀌며, 0.5초 안에
