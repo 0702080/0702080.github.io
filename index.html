@@ -389,7 +389,11 @@
      때는 뒤에 놓인 입력판이 이겨서, 입력판을 화면 위로 올린 순간 ✕ 가
      그 밑으로 들어가 사라져 버렸다. */
   #edCancelBtn{
-    position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:4;
+    position:absolute;right:16px;z-index:4;
+    /* 위와 같은 까닭으로 max(env()) 를 피한다 — 이 줄이 버려지면서 ✕ 가
+       제자리에 안 붙어 있었다 (2026-12-09). */
+    top:16px;
+    top:calc(env(safe-area-inset-top, 0px) + 16px);
     width:44px;height:44px;border-radius:50%;border:none;
     background:rgba(0,0,0,.55);color:#fff;font-size:20px;
     display:flex;align-items:center;justify-content:center;
@@ -415,10 +419,21 @@
      아래쪽에 있으면 폰을 한 손으로 들고 섬기는 현장에서 엄지가 닿지 않고,
      키보드가 올라오면 가려져버렸다. 사진이 비치도록 반투명으로 띄운다. */
   #edBottom{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    /* 예전엔 top:50% 로 한가운데 띄웠는데, 입력판 위쪽에 빈 자리가 너무
+       넓었다 (2026-12-09 사용자 요청: "A 부분 여백을 많이 줄이고 B를 위로").
+       ✕ 단추 바로 밑까지 끌어올린다 — ✕ 는 top:max(16px,노치) 에 44px 이라
+       그 아래 8px 을 띄운 자리가 68px(노치가 있으면 그만큼 더)이다. */
+    position:absolute;left:50%;transform:translateX(-50%);
+    /* ★ env() 를 max() 안에 넣으면 파서가 이 줄을 통째로 버린다(규칙이 아예
+       안 먹어서 입력판이 ✕ 밑으로 들어갔다). 평범한 값을 먼저 적고, 노치를
+       아는 브라우저에서만 아래 줄이 덮어쓰게 한다. */
+    top:68px;
+    top:calc(env(safe-area-inset-top, 0px) + 68px);
     width:calc(100% - 10px);z-index:2;   /* 양끝을 자판(#kbd 안쪽 5px)에 맞춤 (2026-11-20 사용자 요청) */
     /* 자판까지 펼쳐지면 작은 화면에선 넘칠 수 있으니 안전장치 */
-    max-height:calc(100% - 20px);overflow-y:auto;
+    max-height:calc(100% - 78px);
+    max-height:calc(100% - env(safe-area-inset-top, 0px) - 78px);
+    overflow-y:auto;
     display:flex;flex-direction:column;gap:9px;
     padding:14px 0;border-radius:20px;
     /* 입력칸·버튼은 각자 불투명하므로, 판 자체는 옅게 해서
@@ -1157,7 +1172,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v298</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v299</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -2650,7 +2665,13 @@
     const ctx=cv.getContext('2d');
     drawIndexBadge(ctx, w, h, Math.round(h*0.16), idx, total, null, true);
     const blob=await new Promise(res=>cv.toBlob(res, 'image/jpeg', 0.92));
-    return new File([blob], file.name, {type:'image/jpeg'});
+    /* 이름을 새로 짓는다. 아이폰에서 고른 사진은 죄다 'image.jpg' 라 이름이
+       서로 겹치고(받는 쪽에서 한 장만 남기기도 한다), HEIC 를 다시 그려
+       JPEG 로 만든 것이라 확장자도 안 맞는다. 번호를 붙여 모두 다르게,
+       확장자는 실제 내용과 같게 .jpg 로 한다. 한글·공백은 쓰지 않는다 —
+       받는 앱에 따라 이름이 깨지면 사진까지 떨어뜨린다. */
+    const nm='photo-'+String(idx).padStart(2,'0')+'-of-'+total+'.jpg';
+    return new File([blob], nm, {type:'image/jpeg'});
   }
   /* "카톡 사진 전송"과 "갤러리 사진 전송"을 버튼 하나로 합쳤다 — 오늘 찍은
      사진이 있든 없든 항상 갤러리에서 사진을 골라 그대로 보낸다. 오늘 찍은
@@ -2667,19 +2688,65 @@
   let pendingResendFiles=null;
   const bSendPhotos=$('bResendGallery');
   const SEND_PHOTOS_LABEL='사진 카톡 전송';
+  const sendLabel=n=>n+'장 · 눌러서 카톡 보내기';
+  /* 이 묶음을 공유판에 넘길 수 있는지 미리 묻는다.
+     ★ files 만 담아서 묻는다 — title 까지 얹으면 거절하는 폰이 있다.
+       예전엔 {files,title} 로 물어서, 아이폰이 아니라고 답하면 곧장
+       "이 브라우저에서는 안 됩니다" 를 띄우고 끝냈다. */
+  function canShareFiles(list){
+    try{ return !!(list && list.length && navigator.canShare && navigator.canShare({files:list})); }
+    catch(e){ return false; }
+  }
+  /* 한 번에 몇 장까지 받아 주는지 직접 물어서 알아낸다 — 아이폰은 장수와
+     용량에 따라 거절하는 선이 달라서, 숫자를 미리 박아 두면 틀린다.
+     0 이면 이 폰에서는 앱이 사진을 아예 못 넘긴다는 뜻. */
+  const SHARE_STEPS=[10,6,4,3,2,1];
+  function shareChunk(list){
+    if(canShareFiles(list)) return list.length;
+    for(let i=0;i<SHARE_STEPS.length;i++){
+      const n=SHARE_STEPS[i];
+      if(n<list.length && canShareFiles(list.slice(0,n))) return n;
+    }
+    return 0;
+  }
   $('bResendGallery').onclick=async ()=>{
-    if(pendingResendFiles){
-      const files=pendingResendFiles;
+    if(pendingResendFiles && pendingResendFiles.length){
+      const all=pendingResendFiles;
+      /* ★ 여기서부터 navigator.share() 를 부를 때까지 await 를 넣지 않는다.
+         아이폰은 "사용자가 방금 누른 그 조작" 안에서 부르지 않으면 공유판을
+         말없이 안 띄운다. canShare 는 기다리지 않고 바로 답하므로 괜찮다. */
+      const n=shareChunk(all);
+      if(!n){
+        pendingResendFiles=null;
+        setBtn(bSendPhotos,'📤',SEND_PHOTOS_LABEL);
+        alert('이 폰에서는 앱이 사진을 바로 넘기지 못합니다.\n\n사진(갤러리) 앱을 열어 보낼 사진을 고른 뒤\n공유 → 카카오톡 으로 보내 주세요.');
+        return;
+      }
+      const send=all.slice(0,n), rest=all.slice(n);
       pendingResendFiles=null;
-      setBtn(bSendPhotos,'📤',SEND_PHOTOS_LABEL);
-      const shareData={ files, title:'새가족 사진' };
+      setBtn(bSendPhotos,'📤','보내는 중...');
       try{
-        if(navigator.canShare && navigator.canShare(shareData)){
-          await navigator.share(shareData);
-        }else{
-          alert('이 브라우저에서는 여러 장을 한 번에 공유할 수 없습니다.\n갤러리(사진) 앱에서 직접 선택해 카톡으로 보내주세요.');
+        await navigator.share({files:send});
+      }catch(err){
+        const nm=(err&&err.name)||'';
+        /* 공유판을 그냥 닫은 것(AbortError)은 잘못이 아니다. 어느 쪽이든
+           고른 사진은 그대로 들고 있다가 다시 누르면 보낸다 — 다시 고르게
+           하면 번호를 처음부터 또 매겨야 해서 성가시다. */
+        pendingResendFiles=all;
+        setBtn(bSendPhotos,'📤',sendLabel(all.length));
+        if(nm && nm!=='AbortError'){
+          alert('사진을 보내지 못했습니다 ('+nm+').\n\n사진(갤러리) 앱에서 직접 골라\n카카오톡으로 보내 주세요.');
         }
-      }catch(err){}   // 사용자가 공유창을 취소한 경우 등은 조용히 무시
+        return;
+      }
+      if(rest.length){
+        /* 한 번에 다 못 받는 폰이다 — 남은 몫은 한 번 더 누르게 한다.
+           공유판은 누를 때마다 '새 조작' 이어야 뜨므로 연달아 못 부른다. */
+        pendingResendFiles=rest;
+        setBtn(bSendPhotos,'📤','남은 '+rest.length+'장 보내기');
+      }else{
+        setBtn(bSendPhotos,'📤',SEND_PHOTOS_LABEL);
+      }
       return;
     }
     $('fResend').click();
@@ -2688,14 +2755,21 @@
     const files=Array.prototype.slice.call(e.target.files||[]).filter(f=>f && f.type.indexOf('image')===0);
     e.target.value='';
     if(!files.length) return;
-    setBtn(bSendPhotos,'📤','번호 매기는 중...');
-    // 고른 순서 그대로 1/N, 2/N ... 을 새로 찍는다
-    const fixed=await Promise.all(files.map(async (f,i)=>{
-      try{ return await stampBatchIndex(f, i+1, files.length); }
-      catch(err){ return f; }   // 다시 그리다 실패하면 원본이라도 보낸다
-    }));
+    /* 고른 순서 그대로 1/N, 2/N ... 을 새로 찍는다.
+       ★ 한 장씩 차례로 한다. 예전엔 Promise.all 로 전부 한꺼번에 펼쳤는데,
+         아이폰은 큰 사진 여러 장을 동시에 그리면 메모리가 모자라 탭이
+         통째로 죽는다 — 고른 장수가 많을수록 잘 죽었다. 여러 장 보내기가
+         안 되던 큰 까닭이다. 차례로 하면 느리지만 확실하고, 몇 장째인지
+         보여 줄 수도 있다. */
+    const fixed=[];
+    for(let i=0;i<files.length;i++){
+      setBtn(bSendPhotos,'📤','준비 중... '+(i+1)+'/'+files.length);
+      await new Promise(r=>setTimeout(r,0));   // 글씨가 실제로 바뀌도록 한 숨
+      try{ fixed.push(await stampBatchIndex(files[i], i+1, files.length)); }
+      catch(err){ fixed.push(files[i]); }      // 다시 그리다 실패하면 원본이라도 보낸다
+    }
     pendingResendFiles=fixed;
-    setBtn(bSendPhotos,'📤',fixed.length+'장 선택됨 · 눌러서 전송');
+    setBtn(bSendPhotos,'📤',sendLabel(fixed.length));
   });
 
   /* ───── 사진 편집기 ─────
@@ -3765,6 +3839,7 @@
            보기에 17px 쯤 떨어진다. ✕ 가 판에 겹치면 저장 단추 모서리를 누르다
            사진 취소(✕)가 눌리므로 겹치지는 않게 한다. */
         let ED_KB_GAP=14;   // ✕ 가 자판 고르기 줄로 올라가 사이가 비어서 (예전 51)
+        const ED_TOP_PAD=edSafeTop()+8;   // 화면 맨 위(노치 아래) 여백
         let lowTop=VH-kbH-ED_KB_GAP-ebH;
         /* 공동체 줄(2줄)이 생겨 판이 길어졌다. 작은 폰(예: 360×640)에서는
            자판 위에 다 안 들어가서, 예전처럼 위쪽에 두면 자판이 공동체
@@ -3796,8 +3871,20 @@
           ebH=eb.offsetHeight; lowTop=VH-kbH-ED_KB_GAP-ebH;
         }
         if(kbMode!=='qc'){
-          eb.style.top='auto';
-          eb.style.bottom=(kbH+ED_KB_GAP)+'px';
+          /* 예전엔 입력판을 자판 바로 위에 붙박이로 붙였다. 그러면 남는
+             자리가 전부 위로 몰려서, 큰 폰일수록 ✕ 위쪽에 까리츠같은 빈
+             어둡마가 남았다 (2026-12-09 사용자 요청: "위쪽 여백을 많이
+             줄이고 입력판을 위로"). 이제 화면 맨 위에 붙인다.
+             다만 올려도 자판까지 ED_KB_GAP 이 남을 때만 올리고,
+             모자라는 작은 화면에선 예전처럼 자판 바로 위에 붙인다 —
+             그래야 입력칸이 자판에 가려지지 않는다. */
+          if(VH - ED_TOP_PAD - ebH - kbH >= ED_KB_GAP){
+            eb.style.top=ED_TOP_PAD+'px';
+            eb.style.bottom='auto';
+          }else{
+            eb.style.top='auto';
+            eb.style.bottom=(kbH+ED_KB_GAP)+'px';
+          }
           cb.style.top=''; cb.style.bottom='';
         }else{
           eb.style.top='calc(env(safe-area-inset-top) + '+(innerHeight<640?10:50)+'px)';
@@ -3814,6 +3901,22 @@
         cb.style.top=''; cb.style.bottom='';
         $('editor').classList.remove('fit1','fit2','fit3');   // 자판이 없으면 원래 크기
       }
+    }
+    /* 노치(상단 안전여백) 높이를 실제로 재 둔다. CSS 값을 JS 에서
+       써야 위치 계산이 맞는데, env() 는 JS 로 직접 못 읽는다.
+       빈 쌍둔이를 그 높이로 놓아 재고 치운다. 한 번만 재서 기억한다. */
+    let edSafeTopPx=null;
+    function edSafeTop(){
+      if(edSafeTopPx!==null) return edSafeTopPx;
+      try{
+        const d=document.createElement('div');
+        d.style.cssText='position:fixed;top:0;left:0;width:0;pointer-events:none;'
+                       +'height:env(safe-area-inset-top, 0px);';
+        document.body.appendChild(d);
+        edSafeTopPx=Math.round(d.getBoundingClientRect().height)||0;
+        d.remove();
+      }catch(e){ edSafeTopPx=0; }
+      return edSafeTopPx;
     }
     /* ── 화면 높이가 바뀌면 자판 자리를 다시 잡는다 (2026-12-04) ──
        아이폰 사파리는 주소창이 접히고 펴질 때마다 쓸 수 있는 높이가 달라진다.
