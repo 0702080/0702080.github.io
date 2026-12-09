@@ -518,6 +518,8 @@
   #edTelWrap .telview{position:absolute;box-sizing:border-box;border-style:solid;border-color:transparent;white-space:pre;overflow:hidden;pointer-events:none;z-index:1;}
   #edTelWrap .telview b{color:#111;font-weight:inherit;}
   #edTelWrap .telview span{color:#b9b4c6;}
+  /* 🤏 입력 화면 오므리기를 브라우저 화면 확대가 가로채지 않게 (Brave 등은 user-scalable=no 를 무시하고 확대한다) */
+  #editor{touch-action:pan-x pan-y;}
   #edNameClr, #edTelClr{display:none!important;}
   /* 적는 중인 칸은 검은 테두리 대신 바탕색이 부드럽게 숨 쉬듯 깜빡인다 (2026-12-10 사용자 요청) */
   #edBottom input:focus, #edBottom input:focus-visible{outline:none!important;box-shadow:none!important;}
@@ -1187,7 +1189,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v308</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v309</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -3173,7 +3175,7 @@
         } else back();
       }
       document.addEventListener('touchend', e=>{ if(P && e.touches.length<2) end(e); }, {capture:true, passive:true});
-      document.addEventListener('touchcancel', e=>{ if(P){ P=null; back(); } }, {capture:true, passive:true});
+      document.addEventListener('touchcancel', e=>{ if(P) end(e); }, {capture:true, passive:true});   // 브라우저가 손짓을 가져가도 오므린 만큼은 따름
     })();
     /* 사진을 전체 크기로 볼 때는 어떤 키보드도(폰 기본 숫자 키보드든, 앱이
        그리는 한글 자판이든) 남아 있으면 안 된다. */
