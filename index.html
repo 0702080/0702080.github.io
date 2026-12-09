@@ -510,6 +510,10 @@
   #edNameClr, #edTelClr{background:transparent;opacity:.38;z-index:1;}
   #edNameClr:active, #edTelClr:active{opacity:.8;}
   /* ✕ 단추는 없앰 — 칸을 빠르게 두 번 누르면 지워진다 (2026-12-10 사용자 요청) */
+  /* 전화번호 칸 다음 자리 커서 (telCaret) — 브라우저 커서는 숨김 */
+  #edBottom #edTel{caret-color:transparent;}
+  #edTelWrap .telcar{position:absolute;width:2px;border-radius:1px;background:#5b3fb0;pointer-events:none;z-index:2;animation:telCarBlink 1s steps(1) infinite;}
+  @keyframes telCarBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
   #edNameClr, #edTelClr{display:none!important;}
   /* 적는 중인 칸은 검은 테두리 대신 바탕색이 부드럽게 숨 쉬듯 깜빡인다 (2026-12-10 사용자 요청) */
   #edBottom input:focus, #edBottom input:focus-visible{outline:none!important;box-shadow:none!important;}
@@ -1179,7 +1183,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v302</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v303</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -4390,7 +4394,8 @@
     function telRender(){
       /* 010 도 직접 친다 (2026-12-10 사용자 요청) — 11자리 전부, 빈 자리는 0 */
       const f=(telRaw+'00000000000').slice(0,11);
-      tI.value=f.slice(0,3)+'\u2212'+f.slice(3,7)+'\u2212'+f.slice(7,11);   // 하이픈(-)은 숫자보다 아래에 붙어 보여서 숫자 가운데 높이의 빼기표(−)로 (2026-12-10 사용자 요청)
+      tI.value=f.slice(0,3)+'\u2212'+f.slice(3,7)+'\u2212'+f.slice(7,11);
+      try{ telCaret(); }catch(e){}   // 하이픈(-)은 숫자보다 아래에 붙어 보여서 숫자 가운데 높이의 빼기표(−)로 (2026-12-10 사용자 요청)
       try{ againPaint(); }catch(e){}   // 전화번호가 바뀌어도 단추 글씨를 맞춘다
     }
     function telDigits(){ return telRaw; }
@@ -4448,6 +4453,33 @@
       // 25px 로 쓴다(2026-11-20 사용자 요청, 예전 24px). 칸이 그보다 좁은 폰에서만 잘리지 않을 만큼 줄인다.
       fs=Math.max(12, Math.min(fs, 25));
       tI.style.fontSize=fs+'px';
+      telCaret();
+    }
+    /* ▏다음에 칠 자리 표시 (2026-12-10 사용자 요청: 010 을 치면 커서가 두 번째 칸으로) —
+       칸은 readonly 라 브라우저 커서가 안 보이고, 보여도 늘 끝에 있다.
+       그래서 칸 위에 깜빡이는 막대를 얹어 다음 숫자 자리 바로 앞에 둔다(010 다음이면 − 건너 둘째 칸 맨 앞). */
+    let telCar=null, telMeas=null;
+    function telCaret(){
+      if(!telCar){
+        telCar=document.createElement('i'); telCar.className='telcar'; telCar.setAttribute('aria-hidden','true');
+        tI.parentNode.appendChild(telCar);
+        telMeas=document.createElement('span'); telMeas.setAttribute('aria-hidden','true');
+        telMeas.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
+        document.body.appendChild(telMeas);
+      }
+      if(document.activeElement!==tI || !tI.clientWidth){ telCar.hidden=true; return; }
+      const cs=getComputedStyle(tI), v=tI.value, n=telRaw.length;
+      const pos = n>=11 ? v.length : n + (n>=3?1:0) + (n>=7?1:0);
+      const m=telMeas.style; m.fontFamily=cs.fontFamily; m.fontWeight=cs.fontWeight; m.fontSize=cs.fontSize; m.letterSpacing=cs.letterSpacing;
+      telMeas.textContent=v; const W=telMeas.getBoundingClientRect().width;
+      telMeas.textContent=v.slice(0,pos); const w=v.slice(0,pos)?telMeas.getBoundingClientRect().width:0;
+      const pl=parseFloat(cs.paddingLeft), pr=parseFloat(cs.paddingRight), bl=parseFloat(cs.borderLeftWidth)||0;
+      const avail=tI.clientWidth-pl-pr, fsz=parseFloat(cs.fontSize);
+      telCar.style.left=(tI.offsetLeft+bl+pl+(avail-W)/2+w-1)+'px';
+      telCar.style.top=(tI.offsetTop+tI.offsetHeight/2-fsz*0.6)+'px';
+      telCar.style.height=(fsz*1.2)+'px';
+      telCar.hidden=false;
+      telCar.style.animation='none'; void telCar.offsetWidth; telCar.style.animation='';   // 칠 때마다 깜빡임을 처음부터
     }
     window.addEventListener('resize', ()=>{
       if($('editor').classList.contains('on')) telFit();
@@ -4478,6 +4510,8 @@
     tI.addEventListener('focus', ()=>setTimeout(edUnscroll, 0));
     window.addEventListener('scroll', edUnscroll, {passive:true});
     tI.addEventListener('blur', kbHideSoon);
+    tI.addEventListener('blur', ()=>{ try{ telCaret(); }catch(e){} });
+    tI.addEventListener('focus', ()=>{ requestAnimationFrame(()=>{ try{ telCaret(); }catch(e){} }); });
 
     /* 아이폰 사파리엔 이 API 자체가 없다 — 그런 폰에서는 버튼이 아예 안 나타나서
        지금처럼 손으로 입력하면 되고, 안드로이드(크롬 계열)에서만 마이크가 뜬다.
