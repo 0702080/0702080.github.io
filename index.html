@@ -1179,7 +1179,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v300</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v301</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -4390,7 +4390,7 @@
     function telRender(){
       const a=(telRaw.slice(0,4)+'0000').slice(0,4);   // 빈 자리는 X 대신 0 (2026-12-10 사용자 요청)
       const b=(telRaw.slice(4,8)+'0000').slice(0,4);
-      tI.value='010-'+a+'-'+b;
+      tI.value='010\u2212'+a+'\u2212'+b;   // 하이픈(-)은 숫자보다 아래에 붙어 보여서 숫자 가운데 높이의 빼기표(−)로 (2026-12-10 사용자 요청)
       try{ againPaint(); }catch(e){}   // 전화번호가 바뀌어도 단추 글씨를 맞춘다
     }
     function telDigits(){ return telRaw; }
@@ -4470,9 +4470,9 @@
       sp.fontStyle=cs.fontStyle;   sp.letterSpacing=cs.letterSpacing;
       sp.fontSize='100px';
       // 숫자와 X 중 넓은 쪽에 맞춘다 — 고정폭이면 같지만, 어떤 글꼴로 바뀌어도 안 넘치게
-      telFitSpan.textContent='010-0000-0000';
+      telFitSpan.textContent='010\u22120000\u22120000';
       const a=telFitSpan.getBoundingClientRect().width;
-      telFitSpan.textContent='010-XXXX-XXXX';
+      telFitSpan.textContent='010-0000-0000';
       const b=telFitSpan.getBoundingClientRect().width;
       const w100=Math.max(a,b);
       if(!(w100>0)) return;
