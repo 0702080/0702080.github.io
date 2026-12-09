@@ -509,6 +509,13 @@
   /* ✕ 는 반투명 — 밑에 깔린 이름·전화번호 글자가 비쳐 보이게 (2026-11-20 사용자 요청) */
   #edNameClr, #edTelClr{background:transparent;opacity:.38;z-index:1;}
   #edNameClr:active, #edTelClr:active{opacity:.8;}
+  /* ✕ 단추는 없앰 — 칸을 빠르게 두 번 누르면 지워진다 (2026-12-10 사용자 요청) */
+  #edNameClr, #edTelClr{display:none!important;}
+  /* 적는 중인 칸은 검은 테두리 대신 바탕색이 부드럽게 숨 쉬듯 깜빡인다 (2026-12-10 사용자 요청) */
+  #edBottom input:focus, #edBottom input:focus-visible{outline:none!important;box-shadow:none!important;}
+  #edBottom input:focus{animation:edActPulse 1.6s ease-in-out infinite;}
+  @keyframes edActPulse{ 0%,100%{background:rgba(255,255,255,.95);} 50%{background:#e3d6ff;} }
+  @media (prefers-reduced-motion:reduce){ #edBottom input:focus{animation:none;background:#ece4ff;} }
   /* 아래 저장/다시찍기 버튼도 위 입력칸과 같은 비율·간격으로 나눠서
      세로 경계선이 서로 정확히 맞춰 정렬되게 한다 */
   /* 공동체 단추 — 5칸 × 2줄 바둑판(알파~에코 / 시에라~공동체 없음).
@@ -1172,7 +1179,7 @@
 <!-- 첫 화면 -->
 <div id="home">
   <div id="homeTop">
-    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v299</span></h1>
+    <h1>🏷️ 새가족 사진촬영 <span style="font-size:12px;color:#614878;font-weight:700">v300</span></h1>
     <button id="bCopyUrl" title="봉사자에게 전달할 앱 주소를 복사합니다"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
   </div>
   <div id="tvRow">
@@ -4381,8 +4388,8 @@
          쓴다. tI.value 를 그대로 쓰면 X 가 섞여 들어간다. */
     let telRaw='';                      // 010 뒤의 8자리. 0~8글자.
     function telRender(){
-      const a=(telRaw.slice(0,4)+'XXXX').slice(0,4);
-      const b=(telRaw.slice(4,8)+'XXXX').slice(0,4);
+      const a=(telRaw.slice(0,4)+'0000').slice(0,4);   // 빈 자리는 X 대신 0 (2026-12-10 사용자 요청)
+      const b=(telRaw.slice(4,8)+'0000').slice(0,4);
       tI.value='010-'+a+'-'+b;
       try{ againPaint(); }catch(e){}   // 전화번호가 바뀌어도 단추 글씨를 맞춘다
     }
@@ -4545,21 +4552,27 @@
         if(hintEl.textContent.indexOf('입력')>=0) hintEl.textContent='';
       });
     }
-    /* 이름 칸을 빠르게 두 번 톡톡 누르면 이름을 한꺼번에 지움 (2026-11-20 사용자 요청) */
-    { const nIn=$('edName'); let lt=0, lx=0, ly=0, sx=0, sy=0, st=0;
-      nIn.addEventListener('pointerdown', e=>{ sx=e.clientX; sy=e.clientY; st=Date.now(); });
-      nIn.addEventListener('pointerup', e=>{
-        const now=Date.now();
-        if(now-st>350 || Math.abs(e.clientX-sx)>12 || Math.abs(e.clientY-sy)>12){ lt=0; return; }
-        if(lt && now-lt<400 && Math.abs(e.clientX-lx)<40 && Math.abs(e.clientY-ly)<40){
-          lt=0; kbResetFrom(''); kbRender();
-          if(hintEl.textContent.indexOf('입력')>=0) hintEl.textContent='';
+    /* 칸을 빠르게 두 번 톡톡 누르면 한꺼번에 지움 — 이름 (2026-11-20), 전화번호도 (2026-12-10 사용자 요청)
+       ★ 첫 누름에 자판이 뜨며 칸이 화면에서 움직일 수 있어서, 화면 자리 대신 칸 안에서의 자리로 견준다.
+         휴대폰은 touchend, PC 는 dblclick. */
+    function dblClear(el, fn){
+      let lt=0, st=0, sx=0, sy=0;
+      el.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(!t||e.touches.length>1){ st=0; return; } st=Date.now(); sx=t.clientX; sy=t.clientY; }, {passive:true});
+      el.addEventListener('touchend', e=>{
+        const t=e.changedTouches[0], now=Date.now();
+        if(!t || !st || now-st>350 || Math.abs(t.clientX-sx)>12 || Math.abs(t.clientY-sy)>12){ lt=0; return; }
+        if(lt && now-lt<450){
+          lt=0; if(e.cancelable) e.preventDefault();
+          fn(); if(hintEl.textContent.indexOf('입력')>=0) hintEl.textContent='';
           try{ if(navigator.vibrate) navigator.vibrate(12); }catch(err){}
           return;
         }
-        lt=now; lx=e.clientX; ly=e.clientY;
-      });
+        lt=now;
+      }, {passive:false});
+      el.addEventListener('dblclick', e=>{ e.preventDefault(); fn(); });
     }
+    dblClear($('edName'), ()=>{ kbResetFrom(''); kbRender(); });
+    dblClear($('edTel'),  ()=>{ telSetDigits(''); });
     if(telClrBtn){
       telWrap.classList.add('hasClr');
       telClrBtn.addEventListener('pointerdown', e=>e.preventDefault());
