@@ -3212,7 +3212,7 @@
       function back(){ ed.style.transition='transform .22s ease, opacity .22s ease'; ed.style.transform=''; ed.style.opacity='';
         setTimeout(()=>{ ed.style.transition=''; },240); }
       document.addEventListener('touchstart', e=>{
-        if(!ed.classList.contains('on') || edPreviewOn || e.touches.length!==2){ if(e.touches.length>2) P=null; return; }
+        if(!ed.classList.contains('on') || edPreviewOn || ($('sayModal')&&$('sayModal').classList.contains('on')) || e.touches.length!==2){ if(e.touches.length>2) P=null; return; }
         P={d0:dist(e.touches), r:1}; ed.style.transition='none'; ed.style.transformOrigin='50% 40%';
         e.stopPropagation();
       }, {capture:true, passive:true});
@@ -5370,6 +5370,21 @@
   $('sayAddBtn').onclick=function(){if(check())add(); check()};
   $('sayClose').onclick=close;
   $('sayModal').onclick=function(e){if(e.target.id==='sayModal')close()};
+  // 🤏 두 손가락으로 오므리면 창이 작아지고 흐려지며 따라오다, 62% 아래에서 손 떼면 닫힘 (2026-12-11 사용자 요청)
+  (function(){
+    var m=$('sayModal'), inner=$('sayModalInner'), P=null;
+    function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+    function show(r){var k=Math.max(.5,Math.min(1,r)); inner.style.transition='none'; inner.style.transform='translate(-50%,-50%) scale('+k+')'; inner.style.opacity=String(Math.max(.25,(k-.5)*2)); }
+    function reset(){inner.style.transition='transform .22s ease,opacity .22s ease'; inner.style.transform=''; inner.style.opacity=''; setTimeout(function(){inner.style.transition=''},240)}
+    m.addEventListener('touchstart',function(e){if(e.touches.length===2){P={d0:dist(e.touches),r:1}; e.preventDefault()}},{passive:false});
+    m.addEventListener('touchmove',function(e){if(e.touches.length<2)return; if(!P){P={d0:dist(e.touches),r:1}} e.preventDefault(); P.r=dist(e.touches)/P.d0; show(P.r)},{passive:false});
+    function end(e){if(!P)return; if(e.touches&&e.touches.length>=2)return; var r=P.r; P=null;
+      if(r<.62){inner.style.transition='transform .18s ease-in,opacity .18s ease-in'; inner.style.transform='translate(-50%,-50%) scale(.4)'; inner.style.opacity='0';
+        if(navigator.vibrate)try{navigator.vibrate(12)}catch(er){}
+        setTimeout(function(){close(); inner.style.transition=''; inner.style.transform=''; inner.style.opacity=''},190)}
+      else reset()}
+    m.addEventListener('touchend',end); m.addEventListener('touchcancel',end);
+  })();
   $('sayList').onclick=function(e){
     var row=e.target.closest&&e.target.closest('.sayRow'); if(!row) return; var i=+row.getAttribute('data-i');
     var d=e.target.closest('.sayDel');
