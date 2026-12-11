@@ -1217,6 +1217,25 @@
   @keyframes edCommBlink{0%,100%{opacity:1;filter:brightness(1);}50%{opacity:.45;filter:brightness(1.25);}}
   #edComm button.on{animation:edCommBlink 2s ease-in-out infinite;}
   @media (prefers-reduced-motion:reduce){#edComm button.on{animation:none;}}
+
+  /* 🧊 믿음의 한 마디 창 단추 입체 (2026-12-11 사용자 요청) */
+  #sayAddBtn,#sayClose,.sayDel{position:relative;transition:transform .08s,box-shadow .08s;}
+  #sayAddBtn{color:#fff;border:1px solid #5e4589;
+    background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#9a7ccc 0%,#7a5ca8 55%,#6a4d97 100%);
+    box-shadow:0 4px 0 #4a3570,0 6px 10px rgba(60,40,90,.35),inset 0 1px 1px rgba(255,255,255,.5);text-shadow:0 1px 1px rgba(0,0,0,.35);}
+  #sayAddBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #4a3570,0 2px 4px rgba(60,40,90,.3),inset 0 1px 1px rgba(255,255,255,.4);}
+  #sayAddBtn:disabled{opacity:.45;box-shadow:0 2px 0 #4a3570;}
+  #sayClose{border:1px solid #cbbfe0;color:#3E3348;
+    background:radial-gradient(120% 80% at 50% 10%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#f4effb 0%,#e4dbf1 60%,#d8cdea 100%);
+    box-shadow:0 4px 0 #b3a5cc,0 6px 10px rgba(90,70,120,.22),inset 0 1px 1px #fff;}
+  #sayClose:active{transform:translateY(3px);box-shadow:0 1px 0 #b3a5cc,0 2px 4px rgba(90,70,120,.2),inset 0 1px 1px #fff;}
+  .sayDel{border:1px solid #e2d3bf!important;color:#9a5a5a!important;
+    background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fbf4ea 0%,#efe2d1 60%,#e6d6c1 100%)!important;
+    box-shadow:0 3px 0 #cdb89b,0 4px 8px rgba(120,90,60,.22),inset 0 1px 1px #fff;margin-top:2px;}
+  .sayDel:active{transform:translateY(2px);box-shadow:0 1px 0 #cdb89b,0 2px 4px rgba(120,90,60,.2),inset 0 1px 1px #fff;}
+  .sayDel.sure{color:#fff!important;border-color:#b94a46!important;
+    background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#ee8a86 0%,#e05f5a 60%,#cf4c47 100%)!important;
+    box-shadow:0 3px 0 #9e3a36,0 4px 8px rgba(150,50,50,.3),inset 0 1px 1px rgba(255,255,255,.45);}
 </style>
 </head>
 <body>
