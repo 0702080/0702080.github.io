@@ -1186,7 +1186,7 @@
   /* 💬 믿음의 한 마디 (2026-12-11 사용자 요청) */
   #kbdPick #edSay{flex:1 1 auto;min-width:0;align-self:center;padding:2px 6px 2px 4px;color:#F3E6C4;
     font-size:14.5px;font-weight:700;line-height:1.4;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;
-    text-shadow:0 1px 3px rgba(0,0,0,.6);cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    text-shadow:0 1px 3px rgba(0,0,0,.6);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     transition:opacity .45s ease;}
   #kbdPick #edSay.fade{opacity:0;}
   #kbdPick #edSay:empty{display:none;}
@@ -1208,6 +1208,10 @@
   .sayDel{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:none;background:#f1e7da;color:#9a6a6a;font-size:16px;cursor:pointer;}
   .sayDel.sure{background:#e57373;color:#fff;font-size:12px;width:auto;padding:0 10px;border-radius:15px;}
   #sayEmpty{text-align:center;opacity:.6;padding:12px 0;}
+  #sayWarn{font-size:13px;margin:-6px 2px 12px;color:#9a8aa8;}
+  #sayWarn.over{color:#d0453f;font-weight:700;}
+  #sayAddBtn:disabled{opacity:.4;}
+  .sayRow.long .sayText{color:#d0453f;}
 </style>
 </head>
 <body>
@@ -5282,9 +5286,10 @@
   <div id="sayModalInner">
     <h2>💬 믿음의 한 마디</h2>
     <div id="sayAddRow">
-      <textarea id="sayNewInput" placeholder="새 한 마디 (줄을 바꿔 적어도 돼요)" maxlength="200" autocomplete="off"></textarea>
+      <textarea id="sayNewInput" placeholder="새 한 마디 (줄을 바꿔 적어도 돼요)" maxlength="60" autocomplete="off"></textarea>
       <button id="sayAddBtn" type="button">추가</button>
     </div>
+    <div id="sayWarn">화면에 2줄까지만 보여요 — 짧게 적어 주세요</div>
     <div id="sayList"></div>
     <button id="sayClose" type="button">닫기</button>
   </div>
@@ -5313,9 +5318,9 @@
   function render(){
     var L=$('sayList');
     if(!list.length){L.innerHTML='<div id="sayEmpty">아직 없어요 — 위에 적어 추가해 보세요</div>'; return}
-    L.innerHTML=list.map(function(t,i){return '<div class="sayRow'+(i===cur?' cur':'')+'" data-i="'+i+'"><div class="sayText">'+esc(t)+'</div><button type="button" class="sayDel" aria-label="지우기">×</button></div>'}).join('');
+    L.innerHTML=list.map(function(t,i){return '<div class="sayRow'+(i===cur?' cur':'')+(lines(t)>2?' long':'')+'" data-i="'+i+'"><div class="sayText">'+esc(t)+'</div><button type="button" class="sayDel" aria-label="지우기">×</button></div>'}).join('');
   }
-  function open(){render(); $('sayModal').classList.add('on')}
+  function open(){render(); check(); $('sayModal').classList.add('on')}
   function close(){$('sayModal').classList.remove('on')}
   if(el){el.addEventListener('click',open); el.addEventListener('keydown',function(e){if(e.key==='Enter')open()})}
   function add(){
@@ -5324,7 +5329,21 @@
     list.unshift(v); save(); inp.value=''; show(0,false); render();
     if(navigator.vibrate) try{navigator.vibrate(15)}catch(e){}
   }
-  $('sayAddBtn').onclick=add;
+  // 📏 2줄 넘는지 재기 — 이름표 화면 한 마디 칸과 같은 글꼴·폭(✕ 자리 뺀 화면 폭)으로 (2026-12-11 사용자 요청: 짧은 문장만, 2줄 넘으면 안 됨)
+  var mz=document.createElement('div'); mz.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;font-size:14.5px;font-weight:700;line-height:1.4;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;padding:2px 6px 2px 4px;box-sizing:border-box';
+  document.body.appendChild(mz);
+  function lines(t){
+    var x=document.getElementById('edCancelBtn'), w=Math.min(innerWidth,480)-24-54; if(el&&el.offsetWidth>40){var r=el.getBoundingClientRect(), xr=x&&x.getBoundingClientRect(); w=(xr&&xr.width&&xr.left>r.left)?Math.min(r.width,xr.left-r.left-10):r.width}
+    mz.style.width=w+'px'; mz.style.fontFamily=getComputedStyle(el||document.body).fontFamily; mz.textContent=t||'가';
+    return Math.round(mz.offsetHeight/(14.5*1.4)-0.2);
+  }
+  function check(){
+    var v=($('sayNewInput').value||'').trim(), n=v?lines(v):0, w=$('sayWarn'), over=n>2;
+    w.classList.toggle('over',over); w.textContent=over?'2줄이 넘어요 — 더 짧게 줄여 주세요':'화면에 2줄까지만 보여요 — 짧게 적어 주세요';
+    $('sayAddBtn').disabled=over||!v; return !over;
+  }
+  $('sayNewInput').addEventListener('input',check);
+  $('sayAddBtn').onclick=function(){if(check())add(); check()};
   $('sayClose').onclick=close;
   $('sayModal').onclick=function(e){if(e.target.id==='sayModal')close()};
   $('sayList').onclick=function(e){
