@@ -1182,6 +1182,32 @@
   }
   #tvEsc:hover{opacity:1;}
   #tv.full #tvEsc{display:block;}
+
+  /* 💬 믿음의 한 마디 (2026-12-11 사용자 요청) */
+  #kbdPick #edSay{flex:1 1 auto;min-width:0;align-self:center;padding:2px 6px 2px 4px;color:#F3E6C4;
+    font-size:14.5px;font-weight:700;line-height:1.4;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;
+    text-shadow:0 1px 3px rgba(0,0,0,.6);cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    transition:opacity .45s ease;}
+  #kbdPick #edSay.fade{opacity:0;}
+  #kbdPick #edSay:empty{display:none;}
+  #kbdPick #edSay:active{opacity:.6;}
+  #kbdPick #edHint{flex:0 1 auto;}
+  #sayModal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:72;display:none;background:rgba(20,15,25,.72);backdrop-filter:blur(2px);}
+  #sayModal.on{display:block;}
+  #sayModalInner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,480px);max-height:82vh;overflow-y:auto;
+    background:#FFF9F1;border-radius:20px;padding:22px 20px;color:#3E3348;box-shadow:0 12px 30px rgba(0,0,0,.4);scrollbar-width:none;}
+  #sayModalInner::-webkit-scrollbar{display:none;}
+  #sayModalInner h2{font-size:18px;margin:0 0 12px;text-align:center;}
+  #sayAddRow{display:flex;gap:8px;margin-bottom:14px;align-items:stretch;}
+  #sayNewInput{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #d8cfc0;font-size:15px;font-family:inherit;line-height:1.4;resize:none;height:66px;}
+  #sayAddBtn,#sayClose{border:none;border-radius:10px;padding:0 16px;font-family:inherit;font-size:15px;font-weight:800;background:#7a5ca8;color:#fff;cursor:pointer;}
+  #sayClose{display:block;width:100%;height:44px;margin-top:14px;background:#e9e2f3;color:#3E3348;}
+  .sayRow{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #eee3d3;}
+  .sayRow.cur .sayText{color:#7a5ca8;}
+  .sayText{flex:1;min-width:0;white-space:pre-line;word-break:keep-all;line-height:1.5;font-size:15px;cursor:pointer;}
+  .sayDel{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:none;background:#f1e7da;color:#9a6a6a;font-size:16px;cursor:pointer;}
+  .sayDel.sure{background:#e57373;color:#fff;font-size:12px;width:auto;padding:0 10px;border-radius:15px;}
+  #sayEmpty{text-align:center;opacity:.6;padding:12px 0;}
 </style>
 </head>
 <body>
@@ -1290,6 +1316,8 @@
       <!-- 자판 고르기 단추(천지인·두벌식·두벌식C)는 모두 뺌 (2026-11-20 사용자 요청) — 늘 두벌식, ✕만 오른쪽 끝 -->
       <!-- 안내 글('1 / 4 장' 등)은 ✕ 왼쪽 빈자리에 둔다. 따로 한 줄을 차지하면
            판이 길어져서 작은 폰에선 자판이 공동체 줄을 덮었다 (2026-11-25). -->
+      <!-- 💬 믿음의 한 마디 — 1분마다 목록에서 무작위로, 누르면 목록 고치기 (2026-12-11 사용자 요청) -->
+      <div id="edSay" role="button" tabindex="0" aria-label="믿음의 한 마디 — 눌러서 목록 고치기"></div>
       <div id="edHint"></div>
     </div>
     <!-- 공동체 고르기 — 담당자가 한 번 고르면 다음 사진에도 그대로 기억해 둔다
@@ -5246,6 +5274,68 @@
       if(screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(()=>{});
     }catch(e){}
   }
+})();
+</script>
+
+<!-- 💬 믿음의 한 마디 목록 (2026-12-11 사용자 요청) -->
+<div id="sayModal">
+  <div id="sayModalInner">
+    <h2>💬 믿음의 한 마디</h2>
+    <div id="sayAddRow">
+      <textarea id="sayNewInput" placeholder="새 한 마디 (줄을 바꿔 적어도 돼요)" maxlength="200" autocomplete="off"></textarea>
+      <button id="sayAddBtn" type="button">추가</button>
+    </div>
+    <div id="sayList"></div>
+    <button id="sayClose" type="button">닫기</button>
+  </div>
+</div>
+<script>
+/* 💬 믿음의 한 마디: 사진 이름표 화면 맨 위(✕ 왼쪽)에 1분마다 목록에서 무작위로 바뀌어 나옴.
+   누르면 목록 창 — 추가·지우기(× 한 번 더 눌러 확인)·누르면 지금 그 한 마디로. 이 폰에만 저장(nametag_says). (2026-12-11 사용자 요청) */
+(function(){
+  var KEY='nametag_says', $=function(id){return document.getElementById(id)};
+  var list=[]; try{list=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!Array.isArray(list)) list=['은혜를 찾는 자에게\n하나님은 먼저 사모함을 주신다.'];
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+  save();
+  var cur=-1, el=$('edSay');
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function show(i,anim){
+    if(!el) return;
+    if(!list.length){cur=-1; el.textContent=''; return}
+    if(i==null){ i=Math.floor(Math.random()*list.length); if(list.length>1&&i===cur) i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length; }
+    cur=i;
+    if(anim&&el.textContent){el.classList.add('fade'); setTimeout(function(){el.textContent=list[cur]||''; el.classList.remove('fade')},450)}
+    else el.textContent=list[cur];
+  }
+  show(null,false);
+  setInterval(function(){show(null,true)},60000);
+  function render(){
+    var L=$('sayList');
+    if(!list.length){L.innerHTML='<div id="sayEmpty">아직 없어요 — 위에 적어 추가해 보세요</div>'; return}
+    L.innerHTML=list.map(function(t,i){return '<div class="sayRow'+(i===cur?' cur':'')+'" data-i="'+i+'"><div class="sayText">'+esc(t)+'</div><button type="button" class="sayDel" aria-label="지우기">×</button></div>'}).join('');
+  }
+  function open(){render(); $('sayModal').classList.add('on')}
+  function close(){$('sayModal').classList.remove('on')}
+  if(el){el.addEventListener('click',open); el.addEventListener('keydown',function(e){if(e.key==='Enter')open()})}
+  function add(){
+    var inp=$('sayNewInput'), v=(inp.value||'').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+    if(!v) return;
+    list.unshift(v); save(); inp.value=''; show(0,false); render();
+    if(navigator.vibrate) try{navigator.vibrate(15)}catch(e){}
+  }
+  $('sayAddBtn').onclick=add;
+  $('sayClose').onclick=close;
+  $('sayModal').onclick=function(e){if(e.target.id==='sayModal')close()};
+  $('sayList').onclick=function(e){
+    var row=e.target.closest&&e.target.closest('.sayRow'); if(!row) return; var i=+row.getAttribute('data-i');
+    var d=e.target.closest('.sayDel');
+    if(d){
+      if(!d.classList.contains('sure')){d.classList.add('sure'); d.textContent='지울까요?'; setTimeout(function(){if(d.isConnected){d.classList.remove('sure'); d.textContent='×'}},3000); return}
+      list.splice(i,1); save(); if(cur===i) show(null,false); else if(cur>i) cur--; render(); return;
+    }
+    if(e.target.closest('.sayText')){show(i,false); close()}
+  };
 })();
 </script>
 </body>
