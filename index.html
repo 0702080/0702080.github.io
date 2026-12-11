@@ -1236,6 +1236,22 @@
   .sayDel.sure{color:#fff!important;border-color:#b94a46!important;
     background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#ee8a86 0%,#e05f5a 60%,#cf4c47 100%)!important;
     box-shadow:0 3px 0 #9e3a36,0 4px 8px rgba(150,50,50,.3),inset 0 1px 1px rgba(255,255,255,.45);}
+
+  /* ✏️ 믿음의 한 마디 고치기 (2026-12-11 사용자 요청) */
+  .sayRow .sayEd{flex:0 0 auto;width:30px;height:30px;border-radius:50%;font-size:13px;cursor:pointer;margin-top:2px;border:1px solid #d8cdea;padding:0;
+    background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#f6f1fc 0%,#e6ddf3 60%,#dbd0ec 100%);
+    box-shadow:0 3px 0 #b8aad0,0 4px 8px rgba(90,70,120,.2),inset 0 1px 1px #fff;transition:transform .08s,box-shadow .08s;}
+  .sayRow .sayEd:active{transform:translateY(2px);box-shadow:0 1px 0 #b8aad0,0 2px 4px rgba(90,70,120,.2),inset 0 1px 1px #fff;}
+  .sayRow.editing{display:block;}
+  .sayEdBox{display:flex;flex-direction:column;gap:8px;}
+  .sayEdTa{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #9a7ccc;font-size:15px;font-family:inherit;line-height:1.5;height:72px;resize:none;outline:none;background:#fff;color:#3E3348;}
+  .sayEdWarn{font-size:13px;color:#d0453f;font-weight:700;}
+  .sayEdBtns{display:flex;gap:8px;justify-content:flex-end;}
+  .sayEdBtns button{height:36px;padding:0 18px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:transform .08s,box-shadow .08s;}
+  .sayEdNo{border:1px solid #cbbfe0;color:#3E3348;background:linear-gradient(180deg,#f4effb 0%,#ddd3ec 100%);box-shadow:0 3px 0 #b3a5cc,inset 0 1px 1px #fff;}
+  .sayEdOk{border:1px solid #5e4589;color:#fff;background:radial-gradient(120% 80% at 50% 12%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#9a7ccc 0%,#7a5ca8 55%,#6a4d97 100%);box-shadow:0 3px 0 #4a3570,inset 0 1px 1px rgba(255,255,255,.5);}
+  .sayEdBtns button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8f82a8;}
+  .sayEdOk:disabled{opacity:.45;}
 </style>
 </head>
 <body>
@@ -5342,7 +5358,7 @@
   function render(){
     var L=$('sayList');
     if(!list.length){L.innerHTML='<div id="sayEmpty">아직 없어요 — 위에 적어 추가해 보세요</div>'; return}
-    L.innerHTML=list.map(function(t,i){return '<div class="sayRow'+(i===cur?' cur':'')+(lines(t)>2?' long':'')+'" data-i="'+i+'"><div class="sayText">'+esc(t)+'</div><button type="button" class="sayDel" aria-label="지우기">×</button></div>'}).join('');
+    L.innerHTML=list.map(function(t,i){return '<div class="sayRow'+(i===cur?' cur':'')+(lines(t)>2?' long':'')+'" data-i="'+i+'"><div class="sayText">'+esc(t)+'</div><button type="button" class="sayEd" aria-label="고치기">✏️</button><button type="button" class="sayDel" aria-label="지우기">×</button></div>'}).join('');
   }
   function open(){render(); check(); $('sayModal').classList.add('on')}
   function close(){$('sayModal').classList.remove('on')}
@@ -5387,6 +5403,17 @@
   })();
   $('sayList').onclick=function(e){
     var row=e.target.closest&&e.target.closest('.sayRow'); if(!row) return; var i=+row.getAttribute('data-i');
+    // ✏️ 고치기: 그 줄이 적는 칸으로 바뀌고 저장·취소 (2줄 넘으면 저장 안 됨, 2026-12-11 사용자 요청)
+    if(e.target.closest('.sayEdOk')){var ta=row.querySelector('.sayEdTa'), v=(ta.value||'').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+      if(!v)return; if(lines(v)>2){row.querySelector('.sayEdWarn').hidden=false; return}
+      list[i]=v; save(); if(cur===i&&el)el.textContent=v; render(); return}
+    if(e.target.closest('.sayEdNo')){render(); return}
+    if(e.target.closest('.sayEdTa'))return;
+    if(e.target.closest('.sayEd')){render(); var r2=$('sayList').querySelector('.sayRow[data-i="'+i+'"]'); if(!r2)return;
+      r2.classList.add('editing'); r2.innerHTML='<div class="sayEdBox"><textarea class="sayEdTa" maxlength="60"></textarea><div class="sayEdWarn" hidden>2줄이 넘어요 — 더 짧게 줄여 주세요</div><div class="sayEdBtns"><button type="button" class="sayEdNo">취소</button><button type="button" class="sayEdOk">저장</button></div></div>';
+      var t2=r2.querySelector('.sayEdTa'); t2.value=list[i];
+      t2.addEventListener('input',function(){var o=lines(t2.value.trim())>2; r2.querySelector('.sayEdWarn').hidden=!o; r2.querySelector('.sayEdOk').disabled=o||!t2.value.trim()});
+      t2.focus(); try{t2.setSelectionRange(t2.value.length,t2.value.length)}catch(er){} return}
     var d=e.target.closest('.sayDel');
     if(d){
       if(!d.classList.contains('sure')){d.classList.add('sure'); d.textContent='지울까요?'; setTimeout(function(){if(d.isConnected){d.classList.remove('sure'); d.textContent='×'}},3000); return}
